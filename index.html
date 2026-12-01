@@ -624,18 +624,37 @@ const PROPS={line:'<rect x="96" y="147" width="8" height="4" rx="1" fill="#ffd23
  table:'<rect x="40" y="92" width="110" height="7" rx="2" fill="#4a5260"/><rect x="44" y="99" width="6" height="49" fill="#4a5260"/><rect x="140" y="99" width="6" height="49" fill="#4a5260"/>',
  sofa:'<rect x="20" y="128" width="46" height="20" rx="5" fill="#4a5260"/>'};
 function drawFig(a,v,prop){
-  const j=joints(a,v),pt=p=>p[0].toFixed(1)+' '+p[1].toFixed(1);
-  const seg=(l,w1,w2,c)=>`<path d="M${pt(l[0])}L${pt(l[1])}" stroke="${c}" stroke-width="${w1}" stroke-linecap="round"/><path d="M${pt(l[1])}L${pt(l[2])}" stroke="${c}" stroke-width="${w2}" stroke-linecap="round"/>`;
-  const foot=(l,c,mir)=>{const d=[l[2][0]-l[1][0],l[2][1]-l[1][1]],n=Math.hypot(...d)||1;let fx=-d[1]/n,fy=d[0]/n;if(v==='f'){fx=mir?-1:1;fy=0}else if(fx<0){fx=-fx;fy=-fy}
-    return `<path d="M${pt(l[2])}l${(fx*9).toFixed(1)} ${(fy*9).toFixed(1)}" stroke="${c}" stroke-width="7" stroke-linecap="round"/>`};
-  const far='#1f8fae',near='#33d6ff',skin='#ffb38a';
-  let g=`<line x1="0" y1="149" x2="200" y2="149" stroke="#2a2f38" stroke-width="3"/>`+(PROPS[prop]||'');
-  g+=seg(j.lA,8,7,v==='f'?near:far)+seg(j.lL,10,9,v==='f'?near:far)+foot(j.lL,'#e8ecef',true);
-  g+=`<path d="M${pt(j.H)}L${pt(j.S)}" stroke="${near}" stroke-width="${v==='f'?24:15}" stroke-linecap="round"/>`;
-  g+=seg(j.rL,10,9,near)+foot(j.rL,'#e8ecef',false)+seg(j.rA,8,7,near);
-  g+=`<circle cx="${pt(j.hc).split(' ')[0]}" cy="${pt(j.hc).split(' ')[1]}" r="10" fill="${skin}"/>`;
-  if(v!=='f'){const e=[j.hc[0]+Math.sin((j.t+90)*Math.PI/180)*5,j.hc[1]-Math.cos((j.t+90)*Math.PI/180)*5];g+=`<circle cx="${e[0].toFixed(1)}" cy="${(e[1]-2).toFixed(1)}" r="1.8" fill="#1a1410"/>`}
-  else g+=`<circle cx="${(j.hc[0]-3.5).toFixed(1)}" cy="${(j.hc[1]-1).toFixed(1)}" r="1.6" fill="#1a1410"/><circle cx="${(j.hc[0]+3.5).toFixed(1)}" cy="${(j.hc[1]-1).toFixed(1)}" r="1.6" fill="#1a1410"/>`;
+  const j=joints(a,v),f=v==='f',P=p=>p[0].toFixed(1)+' '+p[1].toFixed(1);
+  const mix=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
+  const ln=(p,q,w,c)=>`<path d="M${P(p)}L${P(q)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+  const C={sk:'#f1c09a',skd:'#c98f63',sh:'#33d6ff',shd:'#1d86a3',so:'#2b3038',sod:'#1b1f25',hair:'#3a2618',shoe:'#f2f5f7',sole:'#c6ff3d'};
+  const leg=(l,far,mir)=>{const m=mix(l[0],l[1],.55),sk=far?C.skd:C.sk;
+    let o=ln(l[1],l[2],8.5,sk)+ln(m,l[1],9.5,sk)+ln(l[0],m,12.5,far?C.sod:C.so);
+    o+=ln(mix(l[1],l[2],.78),mix(l[1],l[2],.92),9.5,far?'#c9ced4':'#ffffff');
+    const d=[l[2][0]-l[1][0],l[2][1]-l[1][1]],n=Math.hypot(...d)||1;let fx=-d[1]/n,fy=d[0]/n;if(f){fx=mir?-1:1;fy=0}else if(fx<0){fx=-fx;fy=-fy}
+    const tip=[l[2][0]+fx*10,l[2][1]+fy*10];
+    return o+ln(l[2],tip,8.5,far?'#c9ced4':C.shoe)+ln([l[2][0]+1.5*fy*0,l[2][1]+2.5],[tip[0],tip[1]+2.5],3,far?'#8fb82b':C.sole)};
+  const arm=(l,far)=>{const m=mix(l[0],l[1],.42),sk=far?C.skd:C.sk;
+    return ln(l[1],l[2],6.5,sk)+ln(m,l[1],7.5,sk)+ln(l[0],m,10,far?C.shd:C.sh)+`<circle cx="${l[2][0].toFixed(1)}" cy="${l[2][1].toFixed(1)}" r="3.6" fill="${sk}"/>`};
+  let g=`<defs><radialGradient id="glw" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#c6ff3d" stop-opacity=".09"/><stop offset="1" stop-color="#c6ff3d" stop-opacity="0"/></radialGradient></defs><rect x="0" y="-25" width="200" height="185" fill="url(#glw)"/>`;
+  g+=`<line x1="0" y1="150" x2="200" y2="150" stroke="#2a2f38" stroke-width="2.5"/><ellipse cx="${j.H[0].toFixed(1)}" cy="151" rx="${f?30:36}" ry="3.5" fill="#000" opacity=".35"/>`+(PROPS[prop]||'');
+  // bortre armen och benet
+  g+=arm(j.lA,!f)+leg(j.lL,!f,true);
+  // bål: shorts + tröja
+  const waist=mix(j.H,j.S,.18);
+  g+=ln(j.H,waist,f?22:15,C.so)+ln(waist,j.S,f?24:16,C.sh);
+  if(!f){const up=[Math.sin(j.t*Math.PI/180),-Math.cos(j.t*Math.PI/180)],fw=[up[1]*-1,up[0]];g+=ln([j.S[0]+fw[0]*3,j.S[1]+fw[1]*3],[j.S[0]+fw[0]*3+up[0]*-30,j.S[1]+fw[1]*3+up[1]*-30],2.2,'#ffffff55')}
+  g+=leg(j.rL,false,false)+arm(j.rA,false);
+  // hals och huvud
+  const up=[Math.sin(j.t*Math.PI/180),-Math.cos(j.t*Math.PI/180)],face=f?[0,0]:[-up[1],up[0]];
+  g+=ln(j.S,mix(j.S,j.hc,.55),6,C.sk);
+  const hx=j.hc[0],hy=j.hc[1];
+  g+=`<circle cx="${(hx-face[0]*2+up[0]*1.5).toFixed(1)}" cy="${(hy-face[1]*2+up[1]*1.5).toFixed(1)}" r="11.6" fill="${C.hair}"/>`;
+  g+=`<circle cx="${(hx+face[0]*1.2).toFixed(1)}" cy="${(hy+face[1]*1.2).toFixed(1)}" r="10.2" fill="${C.sk}"/>`;
+  if(!f){g+=`<path d="M${P([hx+up[0]*10.5-face[0]*9,hy+up[1]*10.5-face[1]*9])}Q${P([hx+up[0]*13,hy+up[1]*13])} ${P([hx+up[0]*7+face[0]*10,hy+up[1]*7+face[1]*10])}" stroke="${C.hair}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+    const e=[hx+face[0]*6.5+up[0]*1.5,hy+face[1]*6.5+up[1]*1.5];g+=`<circle cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="1.7" fill="#1a1410"/><circle cx="${(hx-face[0]*1.5).toFixed(1)}" cy="${(hy-face[1]*1.5).toFixed(1)}" r="2.4" fill="${C.skd}"/>`;
+    const m1=[hx+face[0]*6.5-up[0]*4.5,hy+face[1]*6.5-up[1]*4.5];g+=ln(m1,[m1[0]-face[0]*2.5,m1[1]-face[1]*2.5],1.6,'#8a4b36')}
+  else{g+=`<path d="M${hx-10} ${hy-3}Q${hx} ${hy-17} ${hx+10} ${hy-3}" stroke="${C.hair}" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="${hx-3.6}" cy="${hy+.5}" r="1.6" fill="#1a1410"/><circle cx="${hx+3.6}" cy="${hy+.5}" r="1.6" fill="#1a1410"/><path d="M${hx-2.5} ${hy+5}q2.5 2 5 0" stroke="#8a4b36" stroke-width="1.5" fill="none" stroke-linecap="round"/>`}
   return g;
 }
 const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
@@ -646,9 +665,9 @@ function playAnim(svg,id){
   if(k.length<2){svg.innerHTML=drawFig(k[k.length>1?1:0],A.v,A.p);return}
   const t0=performance.now();
   const step=now=>{if(!svg.isConnected){animRAF=null;return}
-    const tt=(now-t0)/d,i=Math.floor(tt)%k.length,f=ease(Math.min(1,(tt%1)*1.25));
+    const tt=Math.max(0,(now-t0)/d),i=Math.floor(tt)%k.length,f=ease(Math.min(1,(tt%1)*1.25));
     const a=k[i],b=k[(i+1)%k.length],p=a.map((v,n)=>v+(b[n]-v)*f);
-    svg.innerHTML=drawFig(p,A.v,A.p);animRAF=requestAnimationFrame(step)};
+    try{svg.innerHTML=drawFig(p,A.v,A.p)}catch(e){}animRAF=requestAnimationFrame(step)};
   animRAF=requestAnimationFrame(step);
 }
 const STEPS={
