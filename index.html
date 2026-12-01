@@ -203,6 +203,12 @@ header{padding:calc(10px + env(safe-area-inset-top)) max(5vw,16px) 10px}
 #exList .exb{grid-template-columns:64px minmax(0,1fr) auto;align-items:center}
 #exList .exb .thumb{grid-row:1/3;width:64px;height:59px;background:#161a20;border-radius:10px}
 #exList .exb small{grid-column:2}
+
+.frz{padding:6px 10px;color:#7dd3fc}
+.mq{margin-top:14px;padding-top:12px;border-top:2px dashed var(--line)}
+.mqrow{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin:4px 0 8px}.mqrow b{font-weight:800}.mqrow small{font:800 14px Nunito;color:var(--mute);white-space:nowrap}
+textarea{width:100%;font:600 14px ui-monospace,monospace;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);word-break:break-all}
+.shareBtn{position:absolute;top:12px;right:12px;z-index:3;display:flex;align-items:center;gap:6px;background:#0b0d10b3;color:#f2f5f7;border:0;border-radius:99px;padding:0 12px;min-height:40px;font:800 14px Nunito;cursor:pointer;backdrop-filter:blur(4px)}
 .today{background:var(--blue);color:#fff}
 .today h2{color:#fff}.today .sub{color:#dfe7ff}
 .today .btn{background:var(--yel);color:#1a1410;box-shadow:0 5px 0 #d9a800}
@@ -235,11 +241,11 @@ nav{grid-template-columns:repeat(4,1fr)}
 </style>
 </head>
 <body>
-<header><h1>Pepp</h1><div class="hdr-r"><span class="streak" id="hStreak" aria-label="Dagar i rad"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z" fill="#ff8a3d"/><path d="M12 13c1 2 3 3 3 5a3 3 0 0 1-6 0c0-1.5 1-2.5 1.5-3 .3 1 .8 1.5 1.5 1.5 0-1.5-.5-2.5 0-3.5z" fill="#ffd23f"/></svg><b id="sStreak">0</b></span><button class="ib gear" id="setBtn" aria-label="Inställningar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button></div></header>
+<header><h1>Pepp</h1><div class="hdr-r"><span class="streak" id="hStreak" aria-label="Dagar i rad"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z" fill="#ff8a3d"/><path d="M12 13c1 2 3 3 3 5a3 3 0 0 1-6 0c0-1.5 1-2.5 1.5-3 .3 1 .8 1.5 1.5 1.5 0-1.5-.5-2.5 0-3.5z" fill="#ffd23f"/></svg><b id="sStreak">0</b></span><span class="streak frz" id="hFreeze" hidden aria-label="Streak freezes"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#7dd3fc" stroke-width="2.4" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/></svg><b id="hFreezeN">0</b></span><button class="ib gear" id="setBtn" aria-label="Inställningar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button></div></header>
 <main>
 <section id="v-home">
   <div class="card hero">
-    <div class="stage"><div id="hero"></div><div class="bubble" id="say" aria-live="polite"></div>
+    <div class="stage"><div id="hero"></div><button class="shareBtn" data-story="card" aria-label="Dela ditt spelarkort på story"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span>Dela</span></button><div class="bubble" id="say" aria-live="polite"></div>
       <div class="formbar"><span>Form <b id="eTxt"></b></span><div class="bar"><i id="eBar"></i></div></div></div>
     <div class="in">
       <div class="pc-row"><div class="ovr" id="ovrBox"><b id="ovrN">10</b><span id="ovrPos"></span></div>
@@ -249,7 +255,7 @@ nav{grid-template-columns:repeat(4,1fr)}
     </div>
   </div>
   <div class="card today" id="todayCard"></div>
-  <div class="card"><h2>Dagens uppdrag</h2><div id="mis"></div></div>
+  <div class="card"><h2>Side quests</h2><div id="mis"></div><div id="mq" class="mq"></div></div>
   <button class="small" id="restBtn">Ta vilodag</button>
 </section>
 
@@ -307,6 +313,12 @@ nav{grid-template-columns:repeat(4,1fr)}
   <label>Träningssteg (1 till 10)</label>
   <div class="stepper"><button id="stDown" aria-label="Sänk steg">-</button><b id="stVal">1</b><button id="stUp" aria-label="Höj steg">+</button></div>
   <p class="note" style="margin-top:6px">Steget höjs av sig självt efter 8 pass. Sänk det om passen känns för tunga.</p>
+  <label>Säkerhetskopia</label>
+  <p class="note" style="margin:0 0 4px">Spara en kod så att du får tillbaka din spelare om du byter telefon eller rensar webbläsaren.</p>
+  <button class="btn alt" id="bkShare">Skapa och dela säkerhetskopia</button>
+  <button class="btn alt" id="bkLoad">Läs in säkerhetskopia</button>
+  <div id="bkIn" hidden><textarea id="bkTxt" rows="4" aria-label="Säkerhetskopia"></textarea><button class="btn" id="bkDo">Återställ</button></div>
+  <p class="note" id="bkMsg"></p>
   <button class="btn alt" id="chBtn">Byt karaktär</button>
   <button class="btn" id="closeSheet">Klar</button>
   <button class="btn alt" id="resetBtn">Börja om från noll</button>
@@ -326,6 +338,11 @@ nav{grid-template-columns:repeat(4,1fr)}
   <button class="btn" id="infoClose">Stäng</button>
 </div></div>
 <div class="sheet" id="intro"><div><div id="introBody"></div></div></div>
+<div class="sheet" id="story"><div style="text-align:center">
+  <h2>Din bild</h2><p class="note">Håll fingret på bilden och välj Spara, sedan kan du lägga upp den på din story.</p>
+  <img id="storyImg" alt="Storybild" style="width:60%;border-radius:16px;margin:8px auto;display:block">
+  <a class="lnk" id="storyDl" download="pepp.png" href="#">Ladda ner bilden</a>
+  <button class="btn" id="storyClose">Stäng</button></div></div>
 <div class="toast" id="toast"></div>
 <script>
 {
@@ -756,8 +773,11 @@ function ensureDay(){
   const old=S.day&&S.day.date===d?S.day:null;
   S.day={v:2,date:d,counts:old?old.counts:{},mis,bonus:false,log:old?old.log:[]};
 }
-function markActive(){const d=today();if(S.last===d)return;S.streak=(S.last===yday(d))?S.streak+1:1;S.last=d}
-const shownStreak=()=>(S.last===today()||S.last===yday(today()))?S.streak:0;
+function markActive(){const d=today();if(S.last===d)return;
+  if(S.last===yday(d))S.streak++;
+  else if(S.last&&S.last===yday(yday(d))&&(S.freezes||0)>0){S.freezes--;S.streak++;S.flags.froze=true;toast('Streak freeze användes. Din streak lever!')}
+  else S.streak=1;S.last=d}
+const shownStreak=()=>(S.last===today()||S.last===yday(today())||(S.last===yday(yday(today()))&&(S.freezes||0)>0))?S.streak:0;
 
 const TRO=[],TG=['Pass','Passtyper','Fystest','Volym','Rekord','Disciplin','Spelare','Hemliga'];
 const T=(g,id,n,d,t)=>TRO.push({g,id,n,d,t});
@@ -771,7 +791,7 @@ T('Volym','prev500','Skadefri','500 reps skadeförebyggande',()=>sumCat('prev',f
 [[1000,'Tusenklubben'],[5000,'Femtusen'],[10000,'Tiotusen'],[25000,'Maskinen']].forEach(([n,nm])=>T('Volym','r'+n,nm,`${n.toLocaleString('sv-SE')} reps totalt`,()=>totalReps()>=n));
 [['push',20,'Tjugo raka','20 armhävningar i ett set'],['push',40,'Fyrtio raka','40 armhävningar i ett set'],['squat',50,'Femtio i rad','50 knäböj i ett set'],['sit',50,'Situp-storm','50 situps i ett set'],['burpee',20,'Burpee-orkan','20 burpees i ett set'],['plank',60,'Stenhård','Planka 60 sek i ett svep'],['plank',120,'Betongplanka','Planka 2 min i ett svep'],['plank',180,'Tre minuter','Planka 3 min i ett svep'],['wallsit',90,'Väggen','Väggsittning 90 sek'],['tablerow',20,'Roddkung','20 rodd under bord i ett set']].forEach(([id,n,nm,d])=>T('Rekord',id+'b'+n,nm,d,()=>Math.max(best(id),id==='plank'?S.bestPlank:0)>=n));
 [[3,'Igång'],[7,'Veckohjälte'],[14,'Två veckor'],[30,'Månadsmonster'],[60,'Två månader'],[100,'Hundra dagar']].forEach(([n,nm])=>T('Disciplin','st'+n,nm,`${n} dagar i rad`,()=>S.streak>=n));
-[[1,'Uppdrag klart'],[10,'Uppdragsproffs'],[50,'Uppdragslegend']].forEach(([n,nm])=>T('Disciplin','all'+n,nm,n===1?'Klara alla dagens uppdrag':`Alla uppdrag ${n} dagar`,()=>S.allDays>=n));
+[[1,'Questare'],[10,'Questmaskin'],[50,'Quest-legend']].forEach(([n,nm])=>T('Disciplin','all'+n,nm,n===1?'Klara alla dagens side quests':`Alla side quests ${n} dagar`,()=>S.allDays>=n));
 T('Disciplin','wk4','Veckans hjälte','4 pass på 7 dagar',()=>pass7().length>=4);
 T('Disciplin','wk6','Ostoppbar','6 pass på 7 dagar',()=>pass7().length>=6);
 T('Disciplin','rest','Smart vila','Ta din första vilodag',()=>!!S.flags.rest);
@@ -784,6 +804,10 @@ T('Spelare','full','Full form','Få formen till 100 %',()=>!!S.flags.full);
 T('Fystest','ftpb','Personbästa','Slå ditt eget rekord i ett fystest',()=>!!S.flags.pb);
 T('Fystest','ftpb4','Allt bättre','Förbättra alla fyra testerna jämfört med första testet',()=>{const t=(S.tests||[]).filter(x=>x.jump30!==undefined);if(t.length<2)return false;const a=t[0],b=t[t.length-1];return FT_TESTS.every(x=>b[x.id]>a[x.id])});
 [[60,'Brons-kort','Nå rating 60'],[70,'Silver-kort','Nå rating 70'],[80,'Guld-kort','Nå rating 80'],[90,'Ikon','Nå rating 90']].forEach(([n,nm,d])=>T('Spelare','ovr'+n,nm,d,()=>(S.bestOvr||0)>=n));
+T('Disciplin','mq1','Main character','Klara en main quest',()=>(S.mqCount||0)>=1);
+T('Disciplin','mq5','Huvudrollen','Klara 5 main quests',()=>(S.mqCount||0)>=5);
+T('Disciplin','froze','Is i magen','Rädda din streak med en streak freeze',()=>!!S.flags.froze);
+T('Hemliga','sixseven','6-7','Gör exakt 67 reps i ett set',()=>!!S.flags.sixseven);
 T('Hemliga','taps','Klickmaskin','Tryck på spelaren 50 gånger',()=>S.taps>=50);
 T('Hemliga','early','Morgonpigg','Starta ett pass före klockan 08',()=>!!S.flags.early);
 T('Hemliga','weekend','Helgkrigare','Kör pass både lördag och söndag',()=>!!S.flags.weekend);
@@ -805,13 +829,13 @@ function figParams(){
 }
 const TALK={
  new:['Ny spelare. Din rating är låg, men det är bara starten.','Kör ett första pass så får ditt kort riktiga siffror.','Tryck på Pass längst ner. Vi kör.'],
- just:['Snyggt. Din rating tickar uppåt.','Där satt det. Nu mat och vatten.','Det där var ett riktigt pass.','Kroppen bygger nu. Låt den vila.','Starkt jobbat. Kolla kortet.'],
+ just:['W. Pass klart.','Locked in. Snyggt jobbat.','Snyggt. Din rating tickar uppåt.','Där satt det. Nu mat och vatten.','Det där var ett riktigt pass.','Kroppen bygger nu. Låt den vila.','Starkt jobbat. Kolla kortet.'],
  done:['Klart för idag. Sömn är också träning.','Bra jobbat. Imorgon igen?','Du gjorde jobbet. Resten händer när du sover.'],
- ready:['Dagens pass väntar. 20 minuter, sen är det gjort.','Proffsen tränar även dagar de inte orkar.','Ett pass idag håller din rating uppe.','Du vet vad som gäller.'],
+ ready:['Dags att låsa in. Dagens pass väntar.','Dagens pass väntar. 20 minuter, sen är det gjort.','Proffsen tränar även dagar de inte orkar.','Ett pass idag håller din rating uppe.','Du vet vad som gäller.'],
  morning:['Morgon. Frukost först, sen pass?','Ett pass före skolan och dagen är vunnen.'],
  late:['Sent för ett tungt pass. Kör Rörlighet och sov.','Sömn bygger också form. Kort stretch och sen säng.'],
  m1:['Inget pass igår. Ingen fara, men idag kör vi.','Ingen ork? Snabbpasset tar 7 minuter.','En vilodag är okej. Två i rad märks.'],
- m2:['Två dagar utan pass. Din rating sjunker, bara så du vet.','Snabbpasset tar 7 minuter. Inga ursäkter.','Formen går ner. Ett kort pass räcker för att vända det.','Konkurrenterna tränar. Bara så du vet.'],
+ m2:['Formen är låg. Du är lite cooked. Ett pass fixar det.','Två dagar utan pass. Din rating sjunker, bara så du vet.','Snabbpasset tar 7 minuter. Inga ursäkter.','Formen går ner. Ett kort pass räcker för att vända det.','Konkurrenterna tränar. Bara så du vet.'],
  m4:['Flera dagar utan träning. Din rating rasar.','Comeback idag? Det finns en trofé för det.','Ett pass. Bara ett. Sen är du igång igen.'],
  rest:['Vilodag. Formen står still, det är lugnt.','Vila är en del av planen.']
 };
@@ -865,9 +889,9 @@ const howHTML=id=>{const e=exOf(id);return `<ol class="how">${(STEPS[id]||[]).ma
 const confetti=()=>`<div class="confetti" aria-hidden="true">${Array.from({length:28},(_,i)=>`<i style="left:${(i*37)%100}%;background:${['#ff5a36','#2f6bff','#ffd23f','#14a44d'][i%4]};animation-delay:${(i%7)*.08}s;--r:${(i*53)%360}deg"></i>`).join('')}</div>`;
 function renderPlayer(){
   const A=P();
-  if(A.mode==='done'){const T=passOf(A.id),C=chOf(S.char);return `<div class="card win" style="text-align:center">${confetti()}<div class="winfig"><img src="${figImg(C.id,AGES.indexOf(stageOf(level(S.xp))))[0]}" alt=""></div><h2 class="pl-name">Passet klart!</h2><p class="say2">${['Snyggt jobbat.','Pass klart. Din rating tickar uppåt.','Där satt det.','Starkt.'][A.sets%4]}</p><p class="sub">${T.n} · ${A.sets} set · ${Math.round((Date.now()-A.start)/60000)} min</p><div class="pl-big">+${A.xp}</div><div class="unit">XP</div><button class="btn" data-act="close">Tillbaka</button></div>`}
+  if(A.mode==='done'){const T=passOf(A.id),C=chOf(S.char);return `<div class="card win" style="text-align:center">${confetti()}<div class="winfig"><img src="${figImg(C.id,AGES.indexOf(stageOf(level(S.xp))))[0]}" alt=""></div><h2 class="pl-name">Passet klart!</h2><p class="say2">${['Snyggt jobbat.','Pass klart. Din rating tickar uppåt.','Där satt det.','Starkt.'][A.sets%4]}</p><p class="sub">${T.n} · ${A.sets} set · ${Math.round((Date.now()-A.start)/60000)} min</p><div class="pl-big">+${A.xp}</div><div class="unit">aura</div><button class="btn alt" data-story="pass">Dela på story</button><button class="btn" data-act="close">Tillbaka</button></div>`}
   const it=A.items[A.i],e=exOf(it.id),last=A.i===A.items.length-1&&A.set===it.sets;
-  let h=`<div class="card"><div class="pl-top"><span>Övning ${A.i+1} av ${A.items.length}</span><span>+${A.xp} XP</span></div><div class="bar" style="height:8px;margin-top:6px"><i style="width:${A.i/A.items.length*100}%;background:var(--red)"></i></div>`;
+  let h=`<div class="card"><div class="pl-top"><span>Övning ${A.i+1} av ${A.items.length}</span><span>+${A.xp} aura</span></div><div class="bar" style="height:8px;margin-top:6px"><i style="width:${A.i/A.items.length*100}%;background:var(--red)"></i></div>`;
   if(A.mode==='rest'){const nx=A.set<it.sets?it:A.items[A.i+1],ne=exOf(nx.id);
     h+=`<div class="ph" style="margin-top:14px">Vila</div><h2 class="pl-name">Nästa: ${ne.n}</h2><p class="sub">${A.set<it.sets?'Set '+(A.set+1)+' av '+it.sets:nx.ph} · ${nx.dose}${UNS[ne.u]}</p><div class="pl-big rest" id="pcd"></div><div class="row2"><button class="btn alt" data-act="more">+15 s</button><button class="btn" data-act="skip">Kör nu</button></div><svg class="ani" id="plAnim" data-ex="${ne.id}" viewBox="0 -25 200 185"></svg>${howHTML(ne.id)}`;
   }else{
@@ -897,7 +921,7 @@ function finishPass(){
   S.pdates.push({d:today(),id:A.id});if(S.pdates.length>60)S.pdates.shift();
   if(daysSince(A.prevLast)>=4&&S.passes>1)S.flags.comeback=true;
   if(new Date().getDay()===0&&S.pdates.some(x=>daysSince(x.d)===1))S.flags.weekend=true;
-  for(const m of S.day.mis)if(m.type==='pass'&&!m.done&&m.id===A.id){m.done=true;A.xp+=30;S.xp+=30;toast('Uppdrag klart: dagens pass +30 XP')}
+  for(const m of S.day.mis)if(m.type==='pass'&&!m.done&&m.id===A.id){m.done=true;A.xp+=30;S.xp+=30;toast('Side quest klar: dagens pass +30 aura')}
   S.cheer=true;checkAll();A.mode="done";wake(false);beep(1200,.3);save();render();renderPass();
 }
 function tick(){
@@ -936,17 +960,17 @@ $('passView').addEventListener('click',ev=>{
 function addSet(id,units,quiet){
   const e=exOf(id),L0=level(S.xp),st0=stageOf(L0),gain=Math.round(units*xpu(e));
   if(units>0){S.totals[id]=(S.totals[id]||0)+units;S.day.counts[id]=(S.day.counts[id]||0)+units;S.sets++;markActive();
-    if(id==='plank')S.bestPlank=Math.max(S.bestPlank,units);S.best[id]=Math.max(S.best[id]||0,units);S.lastTrain=Date.now();S.day.log.push({id,n:units,xp:gain})}
+    if(id==='plank')S.bestPlank=Math.max(S.bestPlank,units);if(!timed(e)){const w=weekStart();if(!S.wk||S.wk.w!==w)S.wk={w,reps:0};S.wk.reps+=units}if(units===67)S.flags.sixseven=true;S.best[id]=Math.max(S.best[id]||0,units);S.lastTrain=Date.now();S.day.log.push({id,n:units,xp:gain})}
   S.xp+=gain;S.energy=Math.min(100,S.energy+gain/4);
-  for(const m of S.day.mis)if(m.type==='ex'&&!m.done&&(S.day.counts[m.id]||0)>=m.goal){m.done=true;S.xp+=30;toast('Uppdrag klart: '+exOf(m.id).n+' +30 XP')}
+  for(const m of S.day.mis)if(m.type==='ex'&&!m.done&&(S.day.counts[m.id]||0)>=m.goal){m.done=true;S.xp+=30;toast('Side quest klar: '+exOf(m.id).n+' +30 aura')}
   const L1=level(S.xp),st1=stageOf(L1);
   if(L1>L0)toast(`Nivå ${L1}!`);
   if(st1!==st0)toast(`Ny status: ${st1.n}! Nya kläder upplåsta.`);
-  checkAll();if(!quiet)toast(`+${gain} XP`);
+  checkAll();if(!quiet)toast(`+${gain} aura`);
   return gain;
 }
-function checkAll(){
-  if(!S.day.bonus&&S.day.mis.every(m=>m.done)){S.day.bonus=true;S.allDays++;S.xp+=50;toast('Alla dagens uppdrag klara! +50 XP')}
+function checkAll(){checkMQ();
+  if(!S.day.bonus&&S.day.mis.every(m=>m.done)){S.day.bonus=true;S.allDays++;S.xp+=50;toast('Alla side quests klara! +50 aura')}
   if(S.energy>=99.5)S.flags.full=true;const dt=today();for(const t of TRO)if(!S.tro[t.id]&&t.t()){S.tro[t.id]=dt;toast('Ny trofé: '+t.n)}
 }
 
@@ -1013,13 +1037,67 @@ function ftClick(b){const t=ftCur(),a=b.dataset.ft;
   else if(a==='save'){FT.vals[t.id]=FT.val;if(FT.i<FT_TESTS.length-1){FT.i++;FT.mode='intro'}else{
       FT.prev={};for(const x of FT_TESTS)FT.prev[x.id]=ftPrev(x.id);
       if(FT_TESTS.some(x=>FT.prev[x.id]!==null&&FT.vals[x.id]>ftBest(x.id)))S.flags.pb=true;
-      S.tests=(S.tests||[]).concat([Object.assign({d:today()},FT.vals)]);S.xp+=100;markActive();toast('Fystest klart +100 XP');checkAll();wake(false);FT.mode='done';save();render()}}
+      S.tests=(S.tests||[]).concat([Object.assign({d:today()},FT.vals)]);S.xp+=100;markActive();toast('Fystest klart +100 aura');checkAll();wake(false);FT.mode='done';save();render()}}
   else if(a==='close'||a==='quit'){FT=null;wake(false)}
   renderPass();scrollTo(0,0)}
 function testCardHTML(){const t=S.tests||[],last=t[t.length-1],due=!last||daysSince(last.d)>=28;
   return `<div class="card"><h2>Fystest</h2><p class="sub" style="margin:-4px 0 8px">${!last?'Gör ditt första test så får du riktiga siffror på kortet.':due?'Dags för nytt test. Det har gått '+daysSince(last.d)+' dagar.':'Nästa test om '+(28-daysSince(last.d))+' dagar. Ett test var fjärde vecka räcker.'}</p>`+
   (last?FT_TESTS.map(x=>`<div class="ex"><b>${x.n}</b><em>${last[x.id]} ${x.u==='s'?'s':x.u}</em>${spark(x.id)}</div>`).join(''):'')+
   `<button class="btn ${due?'':'alt'}" data-ft="start">Starta fystest</button></div>`}
+
+// ---------- main quest ----------
+function weekStart(){const d=new Date();d.setDate(d.getDate()-wd());return d.toLocaleDateString('sv-SE')}
+function wkPass(){const w=weekStart();return S.pdates.filter(x=>x.d>=w)}
+const MQ=[{n:'Kör 3 pass den här veckan',goal:3,prog:()=>wkPass().length},
+ {n:'Kör 3 olika passtyper den här veckan',goal:3,prog:()=>new Set(wkPass().map(x=>x.id)).size},
+ {n:'Gör 600 reps den här veckan',goal:600,prog:()=>S.wk&&S.wk.w===weekStart()?S.wk.reps:0},
+ {n:'Kör 4 pass den här veckan',goal:4,prog:()=>wkPass().length}];
+function mainQuest(){return MQ[hash(weekStart())%MQ.length]}
+function checkMQ(){const w=weekStart();S.mqDone=S.mqDone||{};if(S.mqDone[w])return;const q=mainQuest();
+  if(q.prog()>=q.goal){S.mqDone[w]=true;S.mqCount=(S.mqCount||0)+1;S.xp+=150;S.freezes=Math.min(2,(S.freezes||0)+1);toast('Main quest klar! +150 aura och 1 streak freeze')}}
+
+// ---------- säkerhetskopia ----------
+function bkCode(){return 'PEPP1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))))}
+function bkRead(code){code=(code||'').trim();if(!code.startsWith('PEPP1:'))throw 0;const o=JSON.parse(decodeURIComponent(escape(atob(code.slice(6)))));if(typeof o.xp!=='number')throw 0;return o}
+async function bkShare(){const code=bkCode();S.lastBackup=today();save();
+  try{if(navigator.share){await navigator.share({title:'Pepp säkerhetskopia',text:code});$('bkMsg').textContent='Skickad. Spara meddelandet.';return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(code);$('bkMsg').textContent='Koden är kopierad. Klistra in den i Anteckningar eller skicka den till någon.'}catch(e){$('bkIn').hidden=false;$('bkTxt').value=code;$('bkMsg').textContent='Markera koden och kopiera den.'}}
+
+// ---------- storykort ----------
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+const TIERC={base:['#9aa3ad','#5d656f'],bronze:['#e0a86e','#9a5f2c'],silver:['#eef2f6','#9fa9b5'],gold:['#ffe58a','#d9a521'],icon:['#c6ff3d','#33d6ff']};
+async function storyBlob(kind){
+  try{await document.fonts.load('100px "Lilita One"');await document.fonts.load('800 40px Nunito')}catch(e){}
+  const W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  const at=attrs(),L=level(S.xp),si=AGES.indexOf(stageOf(L)),C=chOf(S.char),tier=at.ovr>=90?'icon':at.ovr>=80?'gold':at.ovr>=70?'silver':at.ovr>=60?'bronze':'base';
+  let g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0d0f12');g.addColorStop(1,'#1d2027');c.fillStyle=g;c.fillRect(0,0,W,H);
+  for(const [x,y,r,col] of [[200,500,520,'rgba(198,255,61,.22)'],[900,1100,560,'rgba(51,214,255,.2)']]){const rg=c.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,col);rg.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=rg;c.fillRect(0,0,W,H)}
+  const F=(sz,w)=>`${w||''} ${sz}px "Lilita One", Nunito, sans-serif`,N=(sz)=>`800 ${sz}px Nunito, sans-serif`;
+  c.textAlign='center';c.fillStyle='#c6ff3d';c.font=F(96);c.fillText('PEPP',W/2,150);
+  c.fillStyle='#f2f5f7';c.font=F(kind==='pass'?92:78);
+  if(kind==='pass'){c.fillText('PASS KLART',W/2,270);c.fillStyle='#33d6ff';c.font=N(46);const A=S.active;c.fillText(A?passOf(A.id).n:'',W/2,340)}
+  else{c.fillText('MITT SPELARKORT',W/2,270);c.fillStyle='#9aa3ad';c.font=N(44);c.fillText(`${stageOf(L).n} · nivå ${L}`,W/2,340)}
+  const [src]=figImg(C.id,si),img=new Image();img.src=src;try{await img.decode()}catch(e){}
+  const ih=780,iw=ih*(img.naturalWidth/img.naturalHeight||.5);c.drawImage(img,W/2-iw/2,390,iw,ih);
+  // kort
+  const cy=1200;rr(c,80,cy,920,560,48);c.fillStyle='rgba(29,32,39,.92)';c.fill();c.strokeStyle='rgba(255,255,255,.08)';c.lineWidth=3;c.stroke();
+  const tg=c.createLinearGradient(130,cy+50,330,cy+300),tc=TIERC[tier];tg.addColorStop(0,tc[0]);tg.addColorStop(1,tc[1]);rr(c,130,cy+50,220,250,36);c.fillStyle=tg;c.fill();
+  c.fillStyle='#1a1410';c.font=F(130);c.fillText(at.ovr,240,cy+210);c.font=N(36);c.fillText({allround:'ALL',fotboll:'FOT',friidrott:'FRI',brottning:'BRO'}[S.sport],240,cy+265);
+  c.textAlign='left';c.fillStyle='#f2f5f7';c.font=F(84);c.fillText((S.name||C.n).slice(0,14),390,cy+140);
+  c.fillStyle='#9aa3ad';c.font=N(40);
+  if(kind==='pass'&&S.active)c.fillText(`+${S.active.xp} aura · ${S.active.sets} set · ${Math.max(1,Math.round((Date.now()-S.active.start)/60000))} min`,390,cy+205);
+  else c.fillText(`${shownStreak()} dagar i rad · ${S.passes} pass`,390,cy+205);
+  c.fillStyle='#c6ff3d';c.font=N(40);c.fillText(kind==='pass'?'W. Rating '+at.ovr:'Rating '+at.ovr,390,cy+265);
+  c.textAlign='center';ATTR.forEach(([k],i)=>{const x=130+i*140,y=cy+340;rr(c,x,y,120,160,24);c.fillStyle='#121418';c.fill();c.fillStyle='#f2f5f7';c.font=F(64);c.fillText(at[k],x+60,y+85);c.fillStyle='#9aa3ad';c.font=N(30);c.fillText(k,x+60,y+130)});
+  c.fillStyle='#9aa3ad';c.font=N(38);c.fillText('Tränar med Pepp',W/2,1860);
+  return await new Promise(r=>cv.toBlob(r,'image/png'));
+}
+async function shareStory(kind){
+  toast('Skapar bild...');const b=await storyBlob(kind);if(!b){toast('Kunde inte skapa bilden');return}
+  const f=new File([b],kind==='pass'?'pepp-pass.png':'pepp-kort.png',{type:'image/png'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const u=URL.createObjectURL(b);$('storyImg').src=u;$('storyDl').href=u;$('story').classList.add('open');
+}
 
 // ---------- vyer ----------
 function renderHome(){
@@ -1028,26 +1106,28 @@ function renderHome(){
   speak();$('pName').textContent=S.name||'Spelare';$('pSub').textContent=`${st.n} · ${SCENES[fp.s].n}`;
   $('eTxt').textContent=e+' %';const eb=$('eBar');eb.style.width=e+'%';eb.style.background=e>=60?'#c6ff3d':e>=30?'#ffc53d':'#ff5c5c';
   const a=need(L),b=need(L+1),nx=AGES.find(x=>x.at>L);$('xBar').style.width=Math.min(100,(S.xp-a)/(b-a)*100)+'%';
-  $('xpTxt').textContent=`Nivå ${L} · ${b-S.xp} XP till nästa`;
+  $('xpTxt').textContent=`Nivå ${L} · ${b-S.xp} aura till nästa`;
   const at=attrs(),tier=at.ovr>=90?'icon':at.ovr>=80?'gold':at.ovr>=70?'silver':at.ovr>=60?'bronze':'base';
   $('ovrBox').className='ovr '+tier;$('ovrN').textContent=at.ovr;$('ovrPos').textContent={allround:'ALL',fotboll:'FOT',friidrott:'FRI',brottning:'BRO'}[S.sport];
   $('attrs6').innerHTML=ATTR.map(([k,nm])=>`<div title="${nm}"><b>${at[k]}</b><span>${k}</span></div>`).join('');
   const hist=S.rh||{},keys=Object.keys(hist).sort(),old=keys.find(k=>daysSince(k)<=7&&daysSince(k)>=6)||keys.find(k=>daysSince(k)<=7),diff=old!==undefined&&old!==today()?at.ovr-hist[old]:null;
-  $('cardFoot').hidden=diff===null;$('cardFoot').textContent=diff===null?'':diff>0?`Rating +${diff} senaste veckan`:diff<0?`Rating ${diff} senaste veckan. Dags att träna.`:'Rating oförändrad senaste veckan';
-  $('sStreak').textContent=shownStreak();
+  $('cardFoot').hidden=diff===null;$('cardFoot').textContent=(diff===null?'':diff>0?`Rating +${diff} senaste veckan`:diff<0?`Rating ${diff} senaste veckan. Dags att träna.`:'Rating oförändrad senaste veckan');
+  $('sStreak').textContent=shownStreak();$('hFreeze').hidden=!S.freezes;$('hFreezeN').textContent=S.freezes||0;
   const r=recPass(),T=passOf(r||'mob'),items=buildPass(T.id);
   $('todayCard').innerHTML=S.active&&S.active.mode!=='done'?`<h2>Pass pågår</h2><p class="sub">${passOf(S.active.id).n}</p><button class="btn" data-go="resume">Fortsätt passet</button>`
     :`<div class="ph" style="margin:0">${r?'Dagens pass':'Vilodag i schemat'}</div><h2>${T.n}</h2><p class="sub">${r?'Cirka '+mins(items)+' min · '+items.length+' övningar':'Vila gör dig starkare. Vill du röra på dig, kör det här.'}</p><button class="btn" data-go="${T.id}">${r?'Kör dagens pass':'Kör rörlighet'} ›</button><button class="lnk" data-go="quick">Ingen ork? Kör snabbpasset på 7 min</button>`;
   $('mis').innerHTML=S.day.mis.map(m=>{const nm=m.type==='pass'?'Kör '+passOf(m.id).n:exOf(m.id).n,ex=m.type==='ex'?exOf(m.id):null,c=Math.min(m.goal,m.type==='pass'?(m.done?1:0):(S.day.counts[m.id]||0));
     return `<div class="mis2" role="button" tabindex="0" data-mis="${m.type}:${m.id}"><span class="ck ${m.done?'on':''}">${m.done?'✓':''}</span><b>${nm}</b><small>${m.type==='pass'?(m.done?'Klart':''):c+'/'+m.goal+(ex&&timed(ex)?' s':'')}</small><span class="go">›</span></div>`}).join('')
-    +`<p class="micro" style="margin:8px 0 0">+30 XP per uppdrag, +50 XP extra för alla tre.</p>`;
+    +`<p class="micro" style="margin:8px 0 0">+30 aura per side quest, +50 extra för alla tre.</p>`;
+  const q=mainQuest(),qp=Math.min(q.goal,q.prog()),qd=!!(S.mqDone||{})[weekStart()];
+  $('mq').innerHTML=`<div class="ph" style="margin:0">Veckans main quest</div><div class="mqrow"><b>${q.n}</b><small>${qd?'Klar':qp+'/'+q.goal}</small></div><div class="bar thin"><i style="width:${qp/q.goal*100}%;background:${qd?'var(--red)':'var(--blue)'}"></i></div><p class="micro">Belöning: +150 aura och 1 streak freeze.${S.freezes?` Du har ${S.freezes} freeze${S.freezes>1?'s':''}.`:''}</p>`;
   const rested=S.lastRest&&(Date.now()-new Date(S.lastRest+'T00:00:00'))<6*864e5,rb=$('restBtn');
   rb.disabled=!!rested||S.last===today();rb.textContent=S.last===today()?'Du har tränat idag':rested?'Vilodag tagen denna vecka':'Ta vilodag idag';
 }
 // ---------- intro ----------
 let introI=0;
 const INTRO=[
- {h:'Träna, så växer din spelare',p:'Varje pass ger XP. Din spelare går från Rookie till Legend, med nya kläder och nya arenor på vägen.',img:1},
+ {h:'Träna, så växer din spelare',p:'Varje pass ger aura. Din spelare går från Rookie till Legend, med nya kläder och nya arenor på vägen.',img:1},
  {h:'Din rating',p:'Spelarkortet har sex värden som börjar på 10. Rätt övningar höjer rätt värde. Slarvar du sjunker formen, och då sjunker din rating också.'},
  {h:'Börja med fystestet',p:'Fyra korta tester, cirka 5 minuter. Då får du riktiga siffror från start och kan se hur du blir bättre varje månad.',last:1}];
 function renderIntro(){const x=INTRO[introI],C=chOf(S.char);
@@ -1068,7 +1148,7 @@ function renderFree(){
   $('catChips').innerHTML=[['all','Alla']].concat(Object.entries(CAT)).map(([k,v])=>`<button class="chip" data-cat="${k}" aria-pressed="${k===cat}">${v}</button>`).join('');
   const list=EX.filter(e=>(cat==='all'||e.c===cat)&&(!qs||norm(e.n).includes(norm(qs))));
   const mis=new Set(S.day.mis.filter(m=>m.type==='ex'&&!m.done).map(m=>m.id));
-  $('exList').innerHTML=list.length?list.map(e=>`<button class="ex exb" data-ex="${e.id}"><svg class="thumb" viewBox="10 22 180 132" aria-hidden="true">${thumb(e.id)}</svg><b>${e.n}${mis.has(e.id)?' <span class="tag">Uppdrag</span>':''}</b><em>${e.s>S.step?'från steg '+e.s:dose(e,S.step)+UNS[e.u]}</em><small>${CAT[e.c]}</small></button>`).join(''):'<p class="note">Ingen övning matchar.</p>';
+  $('exList').innerHTML=list.length?list.map(e=>`<button class="ex exb" data-ex="${e.id}"><svg class="thumb" viewBox="10 22 180 132" aria-hidden="true">${thumb(e.id)}</svg><b>${e.n}${mis.has(e.id)?' <span class="tag">Quest</span>':''}</b><em>${e.s>S.step?'från steg '+e.s:dose(e,S.step)+UNS[e.u]}</em><small>${CAT[e.c]}</small></button>`).join(''):'<p class="note">Ingen övning matchar.</p>';
   $('libCount').textContent=`${list.length} av ${EX.length} övningar`;
   const e=exOf(cur),m=S.day.mis.find(x=>x.type==='ex'&&x.id===cur);
   $('fCat').textContent=CAT[e.c];$('fStep').textContent=e.s>S.step?`Låses upp på steg ${e.s}`:`Mål: ${dose(e,S.step)}${UNS[e.u]}`;$('fName').textContent=e.n;
@@ -1079,7 +1159,7 @@ function renderFree(){
   $('pad').innerHTML=['-1','+1','+5','+10'].map(v=>`<button data-add="${v}">${v}</button>`).join('');
   $('saveSet').disabled=n<=0||!!tRun;
   const dn=S.day.counts[cur]||0;
-  $('doneToday').textContent=(m?`Uppdrag: ${Math.min(dn,m.goal)} / ${m.goal}${timed(e)?' s':''}${m.done?', klart!':''}. `:'')+(dn?`Idag har du gjort ${dn}${timed(e)?' s':''}.`:'');
+  $('doneToday').textContent=(m?`Side quest: ${Math.min(dn,m.goal)} / ${m.goal}${timed(e)?' s':''}${m.done?', klart!':''}. `:'')+(dn?`Idag har du gjort ${dn}${timed(e)?' s':''}.`:'');
   if(view==='free'&&libOpen)playAnim($('fAnim'),cur);
 }
 const TH={};function thumb(id){const A=ANIM[id];if(!A)return '';return TH[id]||(TH[id]=drawFig(Q(A.k[A.k.length>1?1:0]),A.v,A.p))}
@@ -1115,7 +1195,7 @@ function renderSet(){
   $('spChips').innerHTML=Object.entries(SPORT).map(([k,v])=>`<button class="chip" data-sp="${k}" aria-pressed="${k===S.sport}">${v.n}</button>`).join('');
   $('stVal').textContent=S.step;
 }
-$('setBtn').onclick=()=>{$('inName').value=S.name;renderSet();$('sheet').classList.add('open');const r=$('resetBtn');r.dataset.arm='';r.textContent='Börja om från noll'};
+$('setBtn').onclick=()=>{$('bkMsg').textContent=S.lastBackup?'Senaste säkerhetskopia: '+S.lastBackup:'Ingen säkerhetskopia gjord än.';$('bkIn').hidden=true;$('inName').value=S.name;renderSet();$('sheet').classList.add('open');const r=$('resetBtn');r.dataset.arm='';r.textContent='Börja om från noll'};
 $('spChips').onclick=e=>{const b=e.target.closest('[data-sp]');if(!b)return;S.sport=b.dataset.sp;if(S.day)S.day.v=0;renderSet();render()};
 $('stDown').onclick=()=>{if(S.step>1){S.step--;S.atStep=0}renderSet();render()};
 $('stUp').onclick=()=>{if(S.step<10){S.step++;S.atStep=0}renderSet();checkAll();render()};
@@ -1133,6 +1213,13 @@ $('infoClose').onclick=()=>{$('exInfo').classList.remove('open');const an=$('plA
 $('exInfo').onclick=e=>{if(e.target.id==='exInfo')$('infoClose').onclick()};
 $('chBtn').onclick=()=>{$('sheet').classList.remove('open');openChooser()};
 $('hero').onclick=ev=>{const g=ev.target.closest('#figW');if(!g)return;S.taps++;speak(true);g.classList.remove('victory','hop');void g.offsetWidth;g.classList.add('hop');if(S.taps===50){checkAll();renderTro()}save()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-story]');if(b){e.stopPropagation();shareStory(b.dataset.story)}},true);
+$('storyClose').onclick=()=>$('story').classList.remove('open');
+$('bkShare').onclick=bkShare;
+$('bkLoad').onclick=()=>{$('bkIn').hidden=false;$('bkTxt').value='';$('bkTxt').focus();$('bkMsg').textContent='Klistra in koden och tryck Återställ.'};
+$('bkDo').onclick=e=>{const b=e.currentTarget;let o;try{o=bkRead($('bkTxt').value)}catch(x){$('bkMsg').textContent='Koden fungerar inte. Kontrollera att hela koden kom med.';return}
+  if(!b.dataset.arm){b.dataset.arm='1';b.textContent='Tryck igen för att ersätta nuvarande spelare';return}
+  S=Object.assign(fresh(),o);save();b.dataset.arm='';b.textContent='Återställ';$('bkIn').hidden=true;$('bkMsg').textContent='Klart! Din spelare är tillbaka.';sayCat=null;render();renderPass()};
 render();renderPass();if(!CH.some(c=>c.id===S.char))openChooser();
 setInterval(()=>{if(!tRun&&!(P()&&P().mode!=='done'))render()},60000);
 }
