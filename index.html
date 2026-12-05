@@ -1297,15 +1297,15 @@ const SPORTS=[{id:'fotboll',n:'Fotboll',a:{SNA:1,KON:1,SPÄ:.6}},{id:'innebandy'
  {id:'simning',n:'Simning',a:{KON:1,STY:.6,RÖR:.6}},{id:'gym',n:'Gym och styrka',a:{STY:1,BÅL:.6}},{id:'kampsport',n:'Kampsport och brottning',a:{STY:.8,KON:.8,BÅL:.7}},
  {id:'dans',n:'Dans',a:{RÖR:1,KON:.8,SPÄ:.4}}];
 const INT=[{n:'Lätt',d:'Kunde prata hela tiden',f:2},{n:'Medel',d:'Andfådd ibland',f:3},{n:'Tufft',d:'Helt slut efteråt',f:4}];
-let LG={};
+let LG={};const CAP=270,CUPCAP=480;
 function sportOf(id){return SPORTS.find(x=>x.id===id)}
-function openLog(){LG={sport:null,custom:'',min:60,int:1,match:false,day:0};renderLog();$('logSheet').classList.add('open')}
+function openLog(){LG={sport:null,custom:'',min:60,int:1,match:false,cup:false,day:0};renderLog();$('logSheet').classList.add('open')}
 function renderLog(){const cs=S.customSports||[];
   const chip=(k,v,on)=>`<button class="chip" data-lg="${k}" data-v="${v}" aria-pressed="${on}">`;
   $('logBody').innerHTML=`<h2>Lägg in träning</h2><p class="note" style="margin:0 0 6px">Fotboll, simning, gym eller något annat. All träning räknas.</p>
   <label>Vilken sport?</label><div class="chips">${SPORTS.map(x=>chip('sport',x.id,LG.sport===x.id)+x.n+'</button>').join('')}${cs.map(c=>chip('sport','c:'+c,LG.sport==='c:'+c)+c.replace(/[<>&"]/g,'')+'</button>').join('')}${chip('sport','other',LG.sport==='other')}Övrigt</button></div>
   ${LG.sport==='other'?`<input type="text" id="lgCustom" maxlength="24" placeholder="Skriv vilken sport, t.ex. Padel" value="${LG.custom.replace(/"/g,'&quot;')}" style="margin-top:8px">`:''}
-  <label>Träning eller match?</label><div class="chips">${chip('match',0,!LG.match)}Träning</button>${chip('match',1,LG.match)}Match</button></div>
+  <label>Träning eller match?</label><div class="chips">${chip('match',0,!LG.match)}Träning</button>${chip('match',1,LG.match)}Match</button>${chip('cup',LG.cup?0:1,LG.cup)}Cup eller turnering</button></div>${LG.cup?'<div class="micro">Cupdag: upp till 8 timmar räknas idag.</div>':''}
   <label>Hur länge?</label><div class="chips">${[30,45,60,90,120].map(m=>chip('min',m,LG.min===m)+m+' min</button>').join('')}</div>
   <input type="text" id="lgMin" inputmode="numeric" pattern="[0-9]*" value="${LG.min}" aria-label="Minuter" style="margin-top:8px"><div class="micro">Minuter, skriv själv om det inte finns ovan.</div>
   <label>Hur jobbigt var det?</label><div class="chips">${INT.map((x,i)=>chip('int',i,LG.int===i)+x.n+'</button>').join('')}</div><div class="micro">${INT[LG.int].d}</div>
@@ -1313,17 +1313,17 @@ function renderLog(){const cs=S.customSports||[];
   <div class="lgprev" id="lgPrev"></div>
   <button class="btn" id="lgSave">Spara träningen</button><button class="small" id="lgCancel">Avbryt</button>`;
   lgPreview()}
-function lgCalc(){const min=Math.min(180,Math.max(0,LG.min|0)),used=(S.logs||[]).filter(l=>l.d===(LG.day?yday(today()):today())).reduce((a,l)=>a+l.min,0),cnt=Math.max(0,Math.min(min,180-used));
-  return {min,cnt,aura:Math.round(cnt*INT[LG.int].f*(LG.match?1.2:1))}}
-function lgPreview(){const c=lgCalc(),el=$('lgPrev');if(!el)return;el.innerHTML=LG.sport?`Ger <b>+${c.aura} aura</b>${c.cnt<c.min?` (max 3 timmar per dag räknas)`:''}${LG.day===0?', form och dagar i rad':''}.`:'Välj sport först.'}
+function lgCalc(){const dd=LG.day?yday(today()):today(),dl=(S.logs||[]).filter(l=>l.d===dd),cap=(LG.cup||dl.some(l=>l.cup))?CUPCAP:CAP,min=Math.min(600,Math.max(0,LG.min|0)),used=dl.reduce((a,l)=>a+(l.cnt??l.min),0),cnt=Math.max(0,Math.min(min,cap-used));
+  return {min,cnt,cap,aura:Math.round(cnt*INT[LG.int].f*(LG.match?1.2:1))}}
+function lgPreview(){const c=lgCalc(),el=$('lgPrev');if(!el)return;el.innerHTML=LG.sport?`Ger <b>+${c.aura} aura</b>${c.cnt<c.min?` (max ${c.cap===CUPCAP?'8':'4,5'} timmar per dag räknas${c.cap===CUPCAP?'':', välj cup om du spelar turnering'})`:''}${LG.day===0?', form och dagar i rad':''}.`:'Välj sport först.'}
 function lgSave(){const c=lgCalc();if(!LG.sport){toast('Välj en sport först');return}
   let name,sid=LG.sport;if(sid==='other'){name=($('lgCustom')?$('lgCustom').value:'').trim().slice(0,24);if(!name){toast('Skriv vilken sport');return}S.customSports=[...new Set([...(S.customSports||[]),name])].slice(-12);sid='c:'+name}
   else if(sid.startsWith('c:'))name=sid.slice(2);else name=sportOf(sid).n;
-  if(c.min<5){toast('Fyll i minst 5 minuter');return}
+  if(c.min<5){toast('Fyll i minst 5 minuter');return}if(c.cnt<=0){toast(`Du har redan fått max för den dagen. Välj cup om det var en turnering.`);return}
   const d=LG.day?yday(today()):today(),sp=sportOf(sid)||{a:{KON:.6,STY:.3,RÖR:.3}};
   S.sportPts=S.sportPts||{};const pts={};for(const k in sp.a){pts[k]=c.cnt*sp.a[k]*INT[LG.int].f/3;S.sportPts[k]=(S.sportPts[k]||0)+pts[k]}
   const L0=level(S.xp);S.xp+=c.aura;
-  S.logs=(S.logs||[]);S.logs.push({id:Date.now(),d,sport:sid,name,min:c.min,cnt:c.cnt,int:LG.int,match:LG.match,aura:c.aura,pts});if(S.logs.length>300)S.logs.shift();
+  S.logs=(S.logs||[]);S.logs.push({id:Date.now(),d,sport:sid,name,min:c.min,cnt:c.cnt,cup:LG.cup,int:LG.int,match:LG.match,aura:c.aura,pts});if(S.logs.length>300)S.logs.shift();
   S.pdates.push({d,id:'sport:'+sid});if(S.pdates.length>60)S.pdates.shift();
   if(LG.match)S.flags.match=true;
   if(d===today()){markActive();S.energy=Math.min(100,S.energy+c.cnt/60*25*[.7,1,1.3][LG.int]);S.lastTrain=Date.now();
@@ -1336,7 +1336,7 @@ function delLog(id){const i=(S.logs||[]).findIndex(l=>l.id===id);if(i<0)return;c
   S.logs.splice(i,1);save();toast('Träningen är borttagen');render();renderPass()}
 function logsHTML(){const L=(S.logs||[]).slice().reverse().slice(0,15);
   return `<div class="card"><h2>Mina träningar</h2><p class="sub" style="margin:-4px 0 8px">Fotboll, simning och annat du lagt in. Pepp-passen syns inte här.</p>`+
-   (L.length?L.map(l=>`<div class="ex lgrow"><b>${l.name.replace(/[<>&"]/g,'')}${l.match?' · match':''}</b><em>+${l.aura} aura</em><small>${l.d===today()?'Idag':l.d===yday(today())?'Igår':l.d} · ${l.min} min · ${INT[l.int].n}</small><button class="small" data-dellog="${l.id}">Ta bort</button></div>`).join(''):'<p class="note">Inget inlagt än.</p>')+
+   (L.length?L.map(l=>`<div class="ex lgrow"><b>${l.name.replace(/[<>&"]/g,'')}${l.cup?' · cup':l.match?' · match':''}</b><em>+${l.aura} aura</em><small>${l.d===today()?'Idag':l.d===yday(today())?'Igår':l.d} · ${l.min} min · ${INT[l.int].n}</small><button class="small" data-dellog="${l.id}">Ta bort</button></div>`).join(''):'<p class="note">Inget inlagt än.</p>')+
    `<button class="btn alt" data-ft="logopen">+ Lägg in träning</button></div>`}
 function hardRecently(){return (S.logs||[]).some(l=>l.int===2&&(l.d===today()||l.d===yday(today())))}
 
@@ -1399,7 +1399,7 @@ const FAQ=[
  ['record','Hur slår jag rekord?','Appen kommer ihåg ditt bästa set i varje övning. Gör du fler reps eller håller längre än förra gången får du +25 aura. Alla dina rekord finns under Troféer.'],
  ['level','Vad är skillnaden mellan nivå och träningssteg?','Nivå kommer från aura och styr din status och dina kläder. Träningssteg styr hur tuffa passen är. Steget höjs automatiskt efter 8 pass, och du kan ändra det under kugghjulet.'],
  ['test','Vad är fystestet?','Fyra korta tester: armhävningar, situps, planka och upphopp. Gör det var fjärde vecka så ser du hur du utvecklas. Resultaten påverkar din rating.'],
- ['sport','Kan jag lägga in annan träning?','Ja. Tryck på Lägg in annan träning på startsidan. Välj sport, hur länge och hur jobbigt det var. Du får aura, form och dagar i rad, och dagens pass bockas av. Sporten höjer också de värden den tränar, till exempel snabbhet och kondis för fotboll. Max 3 timmar per dag räknas.'],
+ ['sport','Kan jag lägga in annan träning?','Ja. Tryck på Lägg in annan träning på startsidan. Välj sport, hur länge och hur jobbigt det var. Du får aura, form och dagar i rad, och dagens pass bockas av. Sporten höjer också de värden den tränar, till exempel snabbhet och kondis för fotboll. Max 4,5 timmar per dag räknas. Spelar du cup eller turnering väljer du det, så räknas upp till 8 timmar den dagen.'],
  ['backup','Hur sparar jag min spelare?','Under kugghjulet finns Säkerhetskopia. Skapa en kod och spara den eller skicka den till en förälder. Med koden kan du få tillbaka din spelare på en ny telefon.']];
 function openFaq(key){$('faqBody').innerHTML=FAQ.map(([k,q,a])=>`<details id="faq-${k}"${k===key?' open':''}><summary>${q}</summary><p>${a}</p></details>`).join('')+`<button class="btn alt" id="faqIntro">Visa genomgången igen</button>`;
   $('faq').classList.add('open');if(key){const el=$('faq-'+key);if(el)setTimeout(()=>el.scrollIntoView({block:'center'}),50)}
@@ -1500,7 +1500,7 @@ $('bkDo').onclick=e=>{const b=e.currentTarget;let o;try{o=bkRead($('bkTxt').valu
   S=Object.assign(fresh(),o);save();b.dataset.arm='';b.textContent='Återställ';$('bkIn').hidden=true;$('bkMsg').textContent='Klart! Din spelare är tillbaka.';sayCat=null;render();renderPass()};
 $('logBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='lgSave'){lgSave();return}if(b.id==='lgCancel'){$('logSheet').classList.remove('open');return}
-  const k=b.dataset.lg,v=b.dataset.v;if(!k)return;if(k==='sport'){if($('lgCustom'))LG.custom=$('lgCustom').value;LG.sport=v}else if(k==='match')LG.match=v==='1';else if(k==='min')LG.min=+v;else if(k==='int')LG.int=+v;else if(k==='day')LG.day=+v;renderLog()});
+  const k=b.dataset.lg,v=b.dataset.v;if(!k)return;if(k==='sport'){if($('lgCustom'))LG.custom=$('lgCustom').value;LG.sport=v}else if(k==='match')LG.match=v==='1';else if(k==='cup'){LG.cup=v==='1';if(LG.cup)LG.match=true}else if(k==='min')LG.min=+v;else if(k==='int')LG.int=+v;else if(k==='day')LG.day=+v;renderLog()});
 $('logBody').addEventListener('input',e=>{if(e.target.id==='lgMin'){LG.min=parseInt(e.target.value.replace(/\D/g,''),10)||0;lgPreview()}if(e.target.id==='lgCustom')LG.custom=e.target.value});
 $('logSheet').onclick=e=>{if(e.target.id==='logSheet')$('logSheet').classList.remove('open')};
 render();renderPass();if(!CH.some(c=>c.id===S.char))openChooser();else if(!S.intro2)openIntro();
