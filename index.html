@@ -221,6 +221,17 @@ textarea{width:100%;font:600 14px ui-monospace,monospace;padding:10px;border-rad
 #recs summary{font:22px "Lilita One",sans-serif}
 .ovr,.attrs6,.formbar,#xpTxt{cursor:pointer}
 .numin,#cntIn{color:var(--red)!important;-webkit-text-fill-color:var(--red);border:0!important;box-shadow:none!important;appearance:none;-webkit-appearance:none}
+
+.stills{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:4px;margin:10px 0 4px}
+.stills figure{margin:0;background:#161a20;border-radius:12px;padding:4px 4px 6px;text-align:center}.stills svg{width:100%;display:block}
+.stills figcaption{font:800 12px Nunito;color:var(--blue)}.stills .arr{font:32px "Lilita One",sans-serif;color:var(--red)}
+.hbox{border-radius:12px;padding:9px 12px;margin-top:8px;font-weight:700;font-size:15px}
+.hbox.bad{background:#ff5c5c1f;color:#ffb3b3}.hbox.bad b{color:#ff8a8a}.hbox.easy{background:#33d6ff1a;color:#bfefff}.hbox.easy b{color:#33d6ff}
+.vid{display:block;text-align:center;font:800 15px Nunito;color:var(--blue);margin:12px 0 4px;min-height:44px;line-height:44px}
+.logbtn{margin-top:4px;min-height:48px;font-size:18px}
+.lgrow{grid-template-columns:minmax(0,1fr) auto}.lgrow small{grid-column:1}.lgrow .small{grid-column:2;grid-row:2;margin:0;min-height:32px}
+.lgprev{margin:14px 0 0;padding:10px 12px;background:var(--bg);border-radius:12px;font-weight:700;color:#c9d1d8}.lgprev b{color:var(--red)}
+#logBody label{margin-top:14px}
 .today{background:var(--blue);color:#fff}
 .today h2{color:#fff}.today .sub{color:#dfe7ff}
 .today .btn{background:var(--yel);color:#1a1410;box-shadow:0 5px 0 #d9a800}
@@ -289,7 +300,6 @@ nav{grid-template-columns:repeat(4,1fr)}
       <div class="pl-top"><span id="fCat"></span><span id="fStep"></span></div>
       <h2 class="pl-name" id="fName"></h2>
       <svg class="ani" id="fAnim" viewBox="0 -25 200 185" role="img" aria-label="Animation av övningen"></svg>
-      <div id="how"></div>
       <p class="note" id="doneToday"></p>
       <button class="btn" id="runBtn">Kör den här övningen</button>
       <div id="runBox" hidden>
@@ -299,6 +309,7 @@ nav{grid-template-columns:repeat(4,1fr)}
         <div id="timer" hidden><button class="btn" id="tBtn">Starta</button></div>
         <button class="btn" id="saveSet" disabled>Spara set</button>
       </div>
+      <div id="how"></div>
     </div>
   </div>
 </section>
@@ -357,6 +368,7 @@ nav{grid-template-columns:repeat(4,1fr)}
   <a class="lnk" id="storyDl" download="pepp.png" href="#">Ladda ner bilden</a>
   <button class="btn" id="storyClose">Stäng</button></div></div>
 <div class="sheet" id="faq"><div><h2>Hjälp och vanliga frågor</h2><div id="faqBody"></div><button class="btn" id="faqClose">Stäng</button></div></div>
+<div class="sheet" id="logSheet"><div id="logBody"></div></div>
 <div class="toast" id="toast"></div>
 <script>
 {
@@ -861,6 +873,10 @@ const prevWk=n=>{const d=new Date();d.setDate(d.getDate()-wd()-7*n);return d.toL
  ['monster','Fysmonster','Alla sex värden på minst 80',()=>{const a=attrs();return ATTR.every(([k])=>a[k]>=80)}],
  ['climber','Stigaren','Höj din rating med 10 på en månad',()=>{const h=S.rh||{},v=Object.keys(h).filter(k=>daysSince(k)<=30).map(k=>h[k]);return v.length>1&&attrs().ovr-Math.min(...v)>=10}],
  ['year','Årets atlet','365 dagar i rad',()=>S.streak>=365]].forEach(([id,n,d,t])=>T('Hemliga',id,n,d,t));
+T('Disciplin','log1','Allsidig','Lägg in en träning från en annan sport',()=>(S.logs||[]).length>=1);
+T('Disciplin','log25','Lagspelare','Lägg in 25 träningar',()=>(S.logs||[]).length>=25);
+T('Disciplin','sports3','Multisportare','Lägg in 3 olika sporter',()=>new Set((S.logs||[]).map(l=>l.sport)).size>=3);
+T('Disciplin','match','Matchdag','Lägg in en match',()=>!!S.flags.match);
 T('Hemliga','taps','Klickmaskin','Tryck på spelaren 50 gånger',()=>S.taps>=50);
 T('Hemliga','early','Morgonpigg','Starta ett pass före klockan 08',()=>!!S.flags.early);
 T('Hemliga','weekend','Helgkrigare','Kör pass både lördag och söndag',()=>!!S.flags.weekend);
@@ -920,7 +936,7 @@ const P=()=>S.active;
 function renderPassList(){
   const rec=recPass(),w=SPORT[S.sport].w;
   let h=`<div class="card"><h2>Veckoschema</h2><p class="sub" style="margin:-4px 0 10px">${SPORT[S.sport].n}, steg ${S.step}. Byt idrott under Inställningar.</p><div class="week">${w.map((p,i)=>`<div class="${i===wd()?'now':''}"><b>${DAYS[i]}</b>${p?passOf(p).s:'Vila'}</div>`).join('')}</div></div>`;
-  h+=testCardHTML()+`<div class="plist">`+PASS.map(p=>`<button class="pc ${p.id===rec?'rec':''}" data-open="${p.id}"><b>${p.n}</b><span>${p.f}</span><small>${p.id===rec?'Dagens pass · ':''}cirka ${mins(buildPass(p.id))} min · körda ${S.pc[p.id]||0}</small></button>`).join('')+`</div>`;
+  h+=logsHTML()+testCardHTML()+`<div class="plist">`+PASS.map(p=>`<button class="pc ${p.id===rec?'rec':''}" data-open="${p.id}"><b>${p.n}</b><span>${p.f}</span><small>${p.id===rec?'Dagens pass · ':''}cirka ${mins(buildPass(p.id))} min · körda ${S.pc[p.id]||0}</small></button>`).join('')+`</div>`;
   h+=`<div class="card" style="margin-top:14px"><details><summary>Tränarens regler</summary><ul>
 <li>Snabbhet och hopp körs först i passet när du är pigg. Full fart, full vila. Kvalitet före mängd.</li>
 <li>Sluta setet när tekniken blir sämre. Ett dåligt utfört set ger ingenting.</li>
@@ -938,7 +954,115 @@ function renderPreview(id){
   h+=`<p class="note">Tryck på en övning för att se hur den görs.</p><button class="btn" data-act="start" data-id="${id}">Starta passet</button><button class="btn alt" data-act="shuf" data-id="${id}">Byt till andra övningar</button></div>`;
   return h;
 }
-const howHTML=id=>{const e=exOf(id);return `<ol class="how">${(STEPS[id]||[]).map(x=>`<li>${x}</li>`).join('')}</ol><div class="tip"><b>Tänk på:</b> ${e.tip}</div>`};
+// [vanligt fel, lättare variant, videosökning]
+const HELP={
+knees:['Knäna kommer bara halvvägs upp.','Gå snabbt på stället i stället för att springa.','high knees exercise'],
+feet:['Du hoppar högt i stället för att trippa lågt och snabbt.','Kör halva tiden och vila längre.','fast feet drill'],
+askip:['Foten landar framför kroppen i stället för under höften.','Gör rörelsen gående först.','A skip drill'],
+heels:['Du lutar dig framåt.','Gå och sparka upp hälen i stället för att springa.','butt kicks exercise'],
+shuffle:['Fötterna korsar varandra eller du står för rakt.','Kortare sträcka och lugnare tempo.','lateral shuffle drill'],
+inout:['Du tittar ner och tappar tempot.','Kliv bara med en fot i taget.','in and out quick feet drill'],
+liestart:['Du kommer upp långsamt i flera steg.','Börja från knästående i stället för liggande.','prone start sprint drill'],
+falls:['Du böjer dig i höften i stället för att luta hela kroppen rak.','Luta bara lite och ta ett steg.','falling start sprint drill'],
+arms:['Armarna går i kors framför kroppen.','Gör rörelsen långsamt först.','sprint arm drill'],
+jump:['Knäna faller inåt när du landar.','Hoppa lägre och fokusera på mjuk landning.','squat jump'],
+broad:['Du landar med raka ben.','Hoppa kortare och fokusera på landningen.','standing broad jump'],
+skate:['Knät faller inåt vid landningen.','Kliv i sidled i stället för att hoppa.','skater jumps'],
+pogo:['Du böjer knäna för mycket.','Hoppa långsammare med kort paus mellan.','pogo jumps'],
+lathop:['Du landar på hälarna.','Kliv över linjen i stället för att hoppa.','lateral line hops'],
+star:['Du landar med raka ben.','Gör hoppet utan att sprida armar och ben.','star jumps'],
+split:['Främre knät går långt fram över tårna.','Gör vanliga utfall och byt ben utan hopp.','split squat jump'],
+tuck:['Du drar ner huvudet mot knäna i stället för knäna mot bröstet.','Gör vanliga upphopp.','tuck jumps'],
+sglhop:['Knät viker sig inåt.','Håll i en vägg och hoppa små hopp.','single leg hops'],
+bounds:['Stegen blir korta som löpsteg.','Gör långa gående kliv med knälyft.','bounding drill'],
+expush:['Höften sjunker när du trycker upp.','Gör det mot knäna.','plyometric push up'],
+squat:['Hälarna lyfter från golvet.','Sätt dig på en stol och res dig.','bodyweight squat form'],
+lunge:['Främre knät faller inåt.','Håll i en stol för balansen.','forward lunge form'],
+revlunge:['Överkroppen lutar för långt fram.','Gå inte lika djupt.','reverse lunge'],
+sidelunge:['Knät på det böjda benet faller inåt.','Gå inte lika djupt ner.','side lunge'],
+bridge:['Du svankar med ländryggen i stället för att använda rumpan.','Lyft lägre och håll i 2 sekunder.','glute bridge'],
+wallsit:['Knäna går framför tårna.','Sitt högre upp på väggen.','wall sit'],
+calf:['Du gungar snabbt upp och ner.','Håll i väggen.','calf raises'],
+stepup:['Du tar fart med benet som står på golvet.','Använd ett lägre steg.','step up exercise'],
+sbridge:['Höften tippar åt ena sidan.','Gör vanliga höftlyft.','single leg glute bridge'],
+scalf:['Du lutar dig mot väggen och tar stöd.','Gör dem på två ben.','single leg calf raise'],
+cossack:['Hälen lyfter på benet du sitter på.','Gå inte lika djupt.','cossack squat'],
+bulg:['Främre foten står för nära stolen.','Gör vanliga utfall.','bulgarian split squat'],
+boxpistol:['Du ramlar ner på stolen.','Använd en högre stol eller stöd med en hand.','box pistol squat'],
+push:['Höften hänger eller sticker upp.','Gör dem mot knäna eller mot en bänk.','push up form'],
+widepush:['Armbågarna pekar rakt ut.','Gör dem mot knäna.','wide push up'],
+diamond:['Armbågarna åker ut åt sidan.','Gör dem mot knäna.','diamond push up'],
+tablerow:['Du använder ett bord som kan välta.','Böj knäna och ha fötterna närmare.','inverted row under table'],
+ytw:['Du lyfter med nacken i stället för axlarna.','Gör bara Y och T.','Y T W exercise'],
+dips:['Du går för djupt.','Böj knäna mer och ha fötterna närmare.','chair dips'],
+pike:['Höften sjunker ner.','Gör vanliga armhävningar.','pike push up'],
+decline:['Höften hänger.','Gör vanliga armhävningar.','decline push up'],
+plank:['Höften hänger eller sticker upp.','Gör den på knäna.','plank form'],
+sideplank:['Höften sjunker mot golvet.','Böj benen och stöd på knät.','side plank'],
+sit:['Du drar i nacken med händerna.','Gör crunches där bara axlarna lyfter.','sit up form'],
+deadbug:['Ländryggen lyfter från golvet.','Rör bara benen och håll armarna stilla.','dead bug exercise'],
+birddog:['Höften vrider sig när benet lyfts.','Sträck bara ut benet, inte armen.','bird dog exercise'],
+legraise:['Ländryggen svankar upp från golvet.','Böj knäna.','lying leg raise'],
+russian:['Du vrider bara armarna, inte överkroppen.','Ha fötterna i golvet.','russian twist'],
+bicycle:['Du gör det för snabbt och drar i nacken.','Gör det långsamt med fötterna högre upp.','bicycle crunch'],
+shtap:['Höften gungar från sida till sida.','Sätt fötterna bredare isär.','plank shoulder taps'],
+revcrunch:['Du svingar benen i stället för att använda magen.','Lyft bara knäna, inte rumpan.','reverse crunch'],
+superman:['Du kastar huvudet bakåt.','Lyft bara armarna eller bara benen.','superman exercise'],
+bearhold:['Rumpan åker upp i luften.','Håll kortare tid.','bear plank hold'],
+hollow:['Ländryggen lyfter från golvet.','Böj knäna och håll armarna vid sidan.','hollow body hold'],
+flutter:['Ländryggen svankar.','Lyft benen högre.','flutter kicks'],
+sidedip:['Du sjunker utan kontroll.','Gör vanlig sidoplanka.','side plank hip dips'],
+vup:['Du gör det med fart i stället för magen.','Böj knäna.','v up exercise'],
+jog:['Du stampar hårt.','Gå snabbt på stället.','jogging in place'],
+jack:['Du landar på hälarna.','Kliv ut åt sidan i stället för att hoppa.','jumping jacks'],
+climb:['Rumpan åker upp i luften.','Gör det långsamt, ett ben i taget.','mountain climbers'],
+burpee:['Höften sjunker när du är i plankan.','Kliv ut och in i stället för att hoppa.','burpee form'],
+shadow:['Du står still med fötterna.','Gör lugnare slag.','shadow boxing beginner'],
+plankjack:['Höften hoppar upp och ner.','Kliv ut med en fot i taget.','plank jacks'],
+sprawl:['Du landar på knäna i stället för att kasta benen bakåt.','Gör det långsamt: händerna ner, kliv bakåt med en fot i taget och sänk höften.','wrestling sprawl drill'],
+shrimp:['Du rullar runt i stället för att skjuta höften bakåt.','Gör rörelsen långsamt åt ett håll i taget.','wrestling hip escape shrimp drill'],
+situout:['Du lyfter höften högt och blir långsam.','Gör rörelsen långsamt i tre delar: lyft, vrid, sätt dig.','wrestling sit out drill'],
+standup:['Du lutar dig framåt och tappar garden.','Res dig lugnt och håll i en stol.','wrestling stand up drill'],
+bearcrawl:['Rumpan åker högt upp.','Gå kortare sträcka och vila.','bear crawl exercise'],
+crab:['Rumpan släpar i golvet.','Stå still i positionen och håll.','crab walk exercise'],
+penstep:['Du böjer dig i ryggen i stället för att sänka höften.','Gör ett vanligt utfall med knät ner mot golvet.','wrestling penetration step drill'],
+nordic:['Du böjer dig i höften i stället för att hålla kroppen rak.','Fäll bara en liten bit och ta emot med händerna.','nordic hamstring curl'],
+copen:['Höften sjunker.','Lägg knät på stolen i stället för foten.','copenhagen plank'],
+balance:['Du tittar ner i golvet.','Håll en hand mot väggen.','single leg balance exercise'],
+sldl:['Ryggen blir rund.','Låt tårna på bakre foten nudda golvet.','single leg deadlift bodyweight'],
+hopstick:['Knät faller inåt vid landningen.','Hoppa jämfota och frys.','hop and stick landing drill'],
+clam:['Höften rullar bakåt.','Öppna inte lika mycket.','clamshell exercise'],
+sidelift:['Du för benet framåt i stället för rakt upp.','Lyft lägre.','side lying leg raise'],
+legswing:['Du svänger med överkroppen.','Mindre rörelse.','leg swings warm up'],
+armcircle:['Du gör snabba små cirklar.','Gör en arm i taget.','arm circles'],
+inchworm:['Du böjer ryggen när du går ut.','Böj knäna när du sätter ner händerna.','inchworm exercise'],
+wgs:['Du tappar balansen och stressar.','Sätt bakre knät i golvet.','worlds greatest stretch'],
+catcow:['Du gör det snabbt.','Gör mindre rörelse.','cat cow stretch'],
+deepsq:['Hälarna lyfter.','Håll i en dörrkarm.','deep squat hold'],
+openbook:['Knäna glider isär.','Öppna inte lika långt.','open book stretch'],
+ankle:['Hälen lyfter.','Ställ foten närmare väggen.','ankle mobility wall'],
+hipflex:['Du svankar i ländryggen.','Skjut fram höften mindre.','hip flexor stretch'],
+hamstr:['Du rundar ryggen.','Ha hälen på en lägre stol.','hamstring stretch'],
+pigeon:['Du vrider höften snett.','Lägg en kudde under höften.','pigeon stretch'],
+butterfly:['Du trycker ner knäna med kraft.','Ha fötterna längre från kroppen.','butterfly stretch']
+};
+const STEPS_KAMP={
+sprawl:['Stå i brottarstans: fötterna brett, lätt böjda knän, händerna framför dig.','Föreställ dig att någon tar tag i dina ben. Sätt händerna i golvet och kasta båda benen rakt bakåt.','Pressa höften ner mot golvet och håll bröstet uppe.','Dra in benen och kom tillbaka upp i stansen så snabbt du kan.'],
+shrimp:['Ligg på rygg med böjda knän och fötterna i golvet.','Vrid dig upp på sidan, till exempel höger sida.','Tryck ifrån med foten och skjut höften bakåt, så att kroppen blir böjd som en räka.','Ligg på rygg igen och gör samma sak åt andra hållet.'],
+situout:['Stå på alla fyra: händer och knän i golvet.','Sätt ner foten och lyft knäna lite från golvet.','För ena benet in under kroppen och ut på andra sidan, så att du hamnar sittande med en hand i golvet.','Vänd tillbaka till alla fyra och gör samma sak med andra benet.'],
+standup:['Stå på båda knäna med garden uppe, händerna framför ansiktet.','Sätt upp ena foten i golvet framför dig.','Tryck dig upp till stående så snabbt du kan, utan att luta dig framåt.','Gå ner på knäna igen och byt ben nästa gång.'],
+bearcrawl:['Sätt händer och fötter i golvet, knäna 2 centimeter över golvet.','Ta små steg framåt: höger hand och vänster fot samtidigt, sedan tvärtom.','Håll ryggen platt som ett bord hela tiden.','Gå 4 steg framåt och 4 steg bakåt.'],
+crab:['Sitt på golvet med fötterna framför dig och händerna bakom dig, fingrarna mot rumpan.','Lyft rumpan från golvet.','Gå framåt med händer och fötter, och sedan bakåt.','Håll rumpan uppe hela tiden.'],
+penstep:['Stå i brottarstans med ena foten lite framför den andra.','Sänk höften genom att böja knäna, ryggen ska vara rak.','Ta ett långt steg framåt med främre foten, så att bakre knät snuddar golvet.','Tryck dig tillbaka upp i stansen. Byt ben efter halva setet.']
+};
+Object.assign(STEPS,STEPS_KAMP);
+const SL={sprawl:2,burpee:2,inchworm:2,liestart:2,falls:2,jump:2,tuck:2,broad:2,standup:2,wgs:2,stepup:2,expush:1};
+function stillsHTML(id){const A=ANIM[id];if(!A||A.k.length<2)return '';const a=Q(A.k[0]),b=Q(A.k[SL[id]||1]);
+  return `<div class="stills"><figure><svg viewBox="0 -25 200 185">${drawFig(a,A.v,A.p)}</svg><figcaption>Start</figcaption></figure><span class="arr">›</span><figure><svg viewBox="0 -25 200 185">${drawFig(b,A.v,A.p)}</svg><figcaption>${A.k.length>2?'Mitt i rörelsen':'Slut'}</figcaption></figure></div>`}
+const vidURL=id=>{const h=HELP[id];return 'https://www.youtube.com/results?search_query='+encodeURIComponent(h?h[2]:exOf(id).n+' övning')};
+const howHTML=id=>{const e=exOf(id),h=HELP[id];return stillsHTML(id)+`<ol class="how">${(STEPS[id]||[]).map(x=>`<li>${x}</li>`).join('')}</ol>`+
+  (h?`<div class="hbox bad"><b>Vanligt fel:</b> ${h[0]}</div><div class="hbox easy"><b>För svårt? Gör så här:</b> ${h[1]}</div>`:'')+
+  `<div class="tip"><b>Tänk på:</b> ${e.tip}</div><a class="vid" href="${vidURL(id)}" target="_blank" rel="noopener">Se video på YouTube ›</a>`};
 const confetti=()=>`<div class="confetti" aria-hidden="true">${Array.from({length:28},(_,i)=>`<i style="left:${(i*37)%100}%;background:${['#ff5a36','#2f6bff','#ffd23f','#14a44d'][i%4]};animation-delay:${(i%7)*.08}s;--r:${(i*53)%360}deg"></i>`).join('')}</div>`;
 function renderPlayer(){
   const A=P();
@@ -996,6 +1120,8 @@ $('passView').addEventListener('focusin',ev=>{if(ev.target.classList.contains('n
 $('passView').addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;
   if(b.dataset.ft==='start'){ftStart();return}
+  if(b.dataset.ft==='logopen'){openLog();return}
+  if(b.dataset.dellog){if(b.dataset.arm){delLog(+b.dataset.dellog)}else{b.dataset.arm='1';b.textContent='Säker? Tryck igen'}return}
   if(FT&&(b.dataset.ft||b.dataset.fv)){ftClick(b);return}const A=P();
   if(b.dataset.open){preview=b.dataset.open;renderPass();scrollTo(0,0);return}
   if(b.dataset.info){openInfo(b.dataset.info);return}
@@ -1049,6 +1175,7 @@ const sat=(v,k)=>1-Math.exp(-v/k);
 function attrs(){
   const T=S.totals,sumC=(c,f)=>EX.filter(e=>e.c===c).reduce((a,e)=>a+(T[e.id]||0)*(timed(e)?f:1),0);
   const vol={SNA:sat(sumC('snabb',1),2000),SPÄ:sat(sumC('expl',1),900),STY:sat(sumC('ben',1)+sumC('over',1)+sumC('kamp',1),3500),BÅL:sat(sumC('core',.35),1800),KON:sat(sumC('kond',.5),2200),RÖR:sat(sumC('rorl',.3)+sumC('prev',1),1500)};
+  const sp=S.sportPts||{};for(const [k] of ATTR){const xs=.4*sat(sp[k]||0,900);vol[k]=1-(1-vol[k])*(1-xs)}
   const last=(S.tests||[]).slice(-1)[0],tsc={};
   if(last)for(const t of FT_TESTS){const v=last[t.id];if(v>0){const x=Math.max(0,Math.min(1,(v-t.lo)/(t.hi-t.lo)));tsc[t.a]=Math.max(tsc[t.a]||0,x)}}
   const f=.9+.1*S.energy/100,out={};let sum=0;
@@ -1164,6 +1291,55 @@ async function shareStory(kind){
   const u=URL.createObjectURL(b);$('storyImg').src=u;$('storyDl').href=u;$('story').classList.add('open');
 }
 
+// ---------- egen träning ----------
+const SPORTS=[{id:'fotboll',n:'Fotboll',a:{SNA:1,KON:1,SPÄ:.6}},{id:'innebandy',n:'Innebandy',a:{SNA:1,KON:1,RÖR:.4}},{id:'ishockey',n:'Ishockey',a:{SNA:1,STY:.6,KON:.8}},
+ {id:'handboll',n:'Handboll',a:{SPÄ:1,STY:.7,KON:.8}},{id:'basket',n:'Basket',a:{SPÄ:1,KON:.9,SNA:.6}},{id:'lopning',n:'Löpning och friidrott',a:{KON:1,SNA:.7}},
+ {id:'simning',n:'Simning',a:{KON:1,STY:.6,RÖR:.6}},{id:'gym',n:'Gym och styrka',a:{STY:1,BÅL:.6}},{id:'kampsport',n:'Kampsport och brottning',a:{STY:.8,KON:.8,BÅL:.7}},
+ {id:'dans',n:'Dans',a:{RÖR:1,KON:.8,SPÄ:.4}}];
+const INT=[{n:'Lätt',d:'Kunde prata hela tiden',f:2},{n:'Medel',d:'Andfådd ibland',f:3},{n:'Tufft',d:'Helt slut efteråt',f:4}];
+let LG={};
+function sportOf(id){return SPORTS.find(x=>x.id===id)}
+function openLog(){LG={sport:null,custom:'',min:60,int:1,match:false,day:0};renderLog();$('logSheet').classList.add('open')}
+function renderLog(){const cs=S.customSports||[];
+  const chip=(k,v,on)=>`<button class="chip" data-lg="${k}" data-v="${v}" aria-pressed="${on}">`;
+  $('logBody').innerHTML=`<h2>Lägg in träning</h2><p class="note" style="margin:0 0 6px">Fotboll, simning, gym eller något annat. All träning räknas.</p>
+  <label>Vilken sport?</label><div class="chips">${SPORTS.map(x=>chip('sport',x.id,LG.sport===x.id)+x.n+'</button>').join('')}${cs.map(c=>chip('sport','c:'+c,LG.sport==='c:'+c)+c.replace(/[<>&"]/g,'')+'</button>').join('')}${chip('sport','other',LG.sport==='other')}Övrigt</button></div>
+  ${LG.sport==='other'?`<input type="text" id="lgCustom" maxlength="24" placeholder="Skriv vilken sport, t.ex. Padel" value="${LG.custom.replace(/"/g,'&quot;')}" style="margin-top:8px">`:''}
+  <label>Träning eller match?</label><div class="chips">${chip('match',0,!LG.match)}Träning</button>${chip('match',1,LG.match)}Match</button></div>
+  <label>Hur länge?</label><div class="chips">${[30,45,60,90,120].map(m=>chip('min',m,LG.min===m)+m+' min</button>').join('')}</div>
+  <input type="text" id="lgMin" inputmode="numeric" pattern="[0-9]*" value="${LG.min}" aria-label="Minuter" style="margin-top:8px"><div class="micro">Minuter, skriv själv om det inte finns ovan.</div>
+  <label>Hur jobbigt var det?</label><div class="chips">${INT.map((x,i)=>chip('int',i,LG.int===i)+x.n+'</button>').join('')}</div><div class="micro">${INT[LG.int].d}</div>
+  <label>När?</label><div class="chips">${chip('day',0,LG.day===0)}Idag</button>${chip('day',1,LG.day===1)}Igår</button></div>
+  <div class="lgprev" id="lgPrev"></div>
+  <button class="btn" id="lgSave">Spara träningen</button><button class="small" id="lgCancel">Avbryt</button>`;
+  lgPreview()}
+function lgCalc(){const min=Math.min(180,Math.max(0,LG.min|0)),used=(S.logs||[]).filter(l=>l.d===(LG.day?yday(today()):today())).reduce((a,l)=>a+l.min,0),cnt=Math.max(0,Math.min(min,180-used));
+  return {min,cnt,aura:Math.round(cnt*INT[LG.int].f*(LG.match?1.2:1))}}
+function lgPreview(){const c=lgCalc(),el=$('lgPrev');if(!el)return;el.innerHTML=LG.sport?`Ger <b>+${c.aura} aura</b>${c.cnt<c.min?` (max 3 timmar per dag räknas)`:''}${LG.day===0?', form och dagar i rad':''}.`:'Välj sport först.'}
+function lgSave(){const c=lgCalc();if(!LG.sport){toast('Välj en sport först');return}
+  let name,sid=LG.sport;if(sid==='other'){name=($('lgCustom')?$('lgCustom').value:'').trim().slice(0,24);if(!name){toast('Skriv vilken sport');return}S.customSports=[...new Set([...(S.customSports||[]),name])].slice(-12);sid='c:'+name}
+  else if(sid.startsWith('c:'))name=sid.slice(2);else name=sportOf(sid).n;
+  if(c.min<5){toast('Fyll i minst 5 minuter');return}
+  const d=LG.day?yday(today()):today(),sp=sportOf(sid)||{a:{KON:.6,STY:.3,RÖR:.3}};
+  S.sportPts=S.sportPts||{};const pts={};for(const k in sp.a){pts[k]=c.cnt*sp.a[k]*INT[LG.int].f/3;S.sportPts[k]=(S.sportPts[k]||0)+pts[k]}
+  const L0=level(S.xp);S.xp+=c.aura;
+  S.logs=(S.logs||[]);S.logs.push({id:Date.now(),d,sport:sid,name,min:c.min,cnt:c.cnt,int:LG.int,match:LG.match,aura:c.aura,pts});if(S.logs.length>300)S.logs.shift();
+  S.pdates.push({d,id:'sport:'+sid});if(S.pdates.length>60)S.pdates.shift();
+  if(LG.match)S.flags.match=true;
+  if(d===today()){markActive();S.energy=Math.min(100,S.energy+c.cnt/60*25*[.7,1,1.3][LG.int]);S.lastTrain=Date.now();
+    for(const m of S.day.mis)if(m.type==='pass'&&!m.done){m.done=true;S.xp+=30;toast('Side quest klar: dagens träning +30 aura')}}
+  if(level(S.xp)>L0)toast(`Nivå ${level(S.xp)}!`);
+  toast(`${name} sparad! +${c.aura} aura`);checkAll();save();$('logSheet').classList.remove('open');sayCat=null;render();renderPass()}
+function delLog(id){const i=(S.logs||[]).findIndex(l=>l.id===id);if(i<0)return;const l=S.logs[i];
+  S.xp=Math.max(0,S.xp-l.aura);for(const k in l.pts||{})S.sportPts[k]=Math.max(0,(S.sportPts[k]||0)-l.pts[k]);
+  const j=S.pdates.findIndex(x=>x.d===l.d&&x.id==='sport:'+l.sport);if(j>=0)S.pdates.splice(j,1);
+  S.logs.splice(i,1);save();toast('Träningen är borttagen');render();renderPass()}
+function logsHTML(){const L=(S.logs||[]).slice().reverse().slice(0,15);
+  return `<div class="card"><h2>Mina träningar</h2><p class="sub" style="margin:-4px 0 8px">Fotboll, simning och annat du lagt in. Pepp-passen syns inte här.</p>`+
+   (L.length?L.map(l=>`<div class="ex lgrow"><b>${l.name.replace(/[<>&"]/g,'')}${l.match?' · match':''}</b><em>+${l.aura} aura</em><small>${l.d===today()?'Idag':l.d===yday(today())?'Igår':l.d} · ${l.min} min · ${INT[l.int].n}</small><button class="small" data-dellog="${l.id}">Ta bort</button></div>`).join(''):'<p class="note">Inget inlagt än.</p>')+
+   `<button class="btn alt" data-ft="logopen">+ Lägg in träning</button></div>`}
+function hardRecently(){return (S.logs||[]).some(l=>l.int===2&&(l.d===today()||l.d===yday(today())))}
+
 // ---------- vyer ----------
 function renderHome(){
   const L=level(S.xp),st=stageOf(L),e=Math.round(S.energy),fp=figParams();
@@ -1180,8 +1356,8 @@ function renderHome(){
   $('sStreak').textContent=shownStreak();$('hFreeze').hidden=!S.freezes;$('hFreezeN').textContent=S.freezes||0;
   const r=recPass(),T=passOf(r||'mob'),items=buildPass(T.id);
   $('todayCard').innerHTML=S.active&&S.active.mode!=='done'?`<h2>Pass pågår</h2><p class="sub">${passOf(S.active.id).n}</p><button class="btn" data-go="resume">Fortsätt passet</button>`
-    :`<div class="ph" style="margin:0">${r?'Dagens pass':'Vilodag i schemat'}</div><h2>${T.n}</h2><p class="sub">${r?'Cirka '+mins(items)+' min · '+items.length+' övningar':'Vila gör dig starkare. Vill du röra på dig, kör det här.'}</p><button class="btn" data-go="${T.id}">${r?'Kör dagens pass':'Kör rörlighet'} ›</button><button class="lnk" data-go="quick">Ingen ork? Kör snabbpasset på 7 min</button>`;
-  $('mis').innerHTML=S.day.mis.map(m=>{const nm=m.type==='pass'?'Kör '+passOf(m.id).n:exOf(m.id).n,ex=m.type==='ex'?exOf(m.id):null,c=Math.min(m.goal,m.type==='pass'?(m.done?1:0):(S.day.counts[m.id]||0));
+    :`<div class="ph" style="margin:0">${r?'Dagens pass':'Vilodag i schemat'}</div><h2>${T.n}</h2><p class="sub">${r?'Cirka '+mins(items)+' min · '+items.length+' övningar':'Vila gör dig starkare. Vill du röra på dig, kör det här.'}</p><button class="btn" data-go="${T.id}">${r?'Kör dagens pass':'Kör rörlighet'} ›</button><button class="lnk" data-go="quick">Ingen ork? Kör snabbpasset på 7 min</button><button class="btn alt logbtn" data-log="1">+ Lägg in annan träning</button>`+(hardRecently()&&r&&r!=='mob'?`<p class="micro" style="margin-top:10px">Du har tränat tufft nyligen. Kör hellre Rörlighet idag, eller vila.</p>`:'')+(()=>{const t=(S.logs||[]).filter(l=>l.d===today());return t.length?`<p class="micro" style="margin-top:6px">Idag: ${t.map(l=>l.name.replace(/[<>&"]/g,'')+' '+l.min+' min').join(', ')}. Bra jobbat, du behöver inte köra ett pass till.</p>`:''})();
+  $('mis').innerHTML=S.day.mis.map(m=>{const nm=m.type==='pass'?'Kör '+passOf(m.id).n+' eller annan träning':exOf(m.id).n,ex=m.type==='ex'?exOf(m.id):null,c=Math.min(m.goal,m.type==='pass'?(m.done?1:0):(S.day.counts[m.id]||0));
     return `<div class="mis2" role="button" tabindex="0" data-mis="${m.type}:${m.id}"><span class="ck ${m.done?'on':''}">${m.done?'✓':''}</span><b>${nm}</b><small>${m.type==='pass'?(m.done?'Klart':''):c+'/'+m.goal+(ex&&timed(ex)?' s':'')}</small><span class="go">›</span></div>`}).join('')
     +`<p class="micro" style="margin:8px 0 0">+30 aura per side quest, +50 extra för alla tre.</p>`;
   const q=mainQuest(),qp=Math.min(q.goal,q.prog()),qd=!!(S.mqDone||{})[weekStart()];
@@ -1196,7 +1372,7 @@ const INTRO=[
  {h:'Aura = hur mycket du tränat',p:'Du får aura för allt du gör: varje set, varje pass, side quests och fystest. Aura sjunker aldrig. Mer aura ger högre nivå och ny status.',pic:'aura'},
  {h:'Rating = hur bra du är',p:'Ditt kort har sex värden: Snabbhet, Spänst, Styrka, Bål, Kondis och Rörlighet. Rätt övningar höjer rätt värde, och fystestet räknas också. Rating kan sjunka om du slutar träna.',pic:'rating'},
  {h:'Form, quests och streak',list:['<b>Form</b> visar hur nyligen du tränat. Den sjunker varje dag utan pass och går upp när du tränar.','<b>Side quests</b> är tre små uppdrag varje dag. De ger extra aura.','<b>Main quest</b> är veckans stora mål. Klarar du den får du en streak freeze.','<b>Streak</b> är dagar i rad. En streak freeze räddar den om du missar en dag.']},
- {h:'Kom igång',list:['<b>Dagens pass</b> står på startsidan. Ett tryck så kör du.','<b>Snabbpasset</b> tar 7 minuter, för dagar när du inte orkar.','<b>Fystestet</b> gör du var fjärde vecka. Då ser du att du blir bättre.','Allt det här finns kvar under <b>frågetecknet</b> uppe till höger.'],last:1}];
+ {h:'Kom igång',list:['<b>Dagens pass</b> står på startsidan. Ett tryck så kör du.','<b>Snabbpasset</b> tar 7 minuter, för dagar när du inte orkar.','Tränar du fotboll eller något annat? Tryck på <b>Lägg in annan träning</b>, så räknas det också.','<b>Fystestet</b> gör du var fjärde vecka. Då ser du att du blir bättre.','Allt det här finns kvar under <b>frågetecknet</b> uppe till höger.'],last:1}];
 function renderIntro(){const x=INTRO[introI],C=chOf(S.char||'max');
   let pic='';
   if(x.pic==='stages')pic=`<div class="introfig">${[0,2,4].map(k=>`<img src="${figImg(C.id,k)[0]}" alt="">`).join('')}</div>`;
@@ -1223,6 +1399,7 @@ const FAQ=[
  ['record','Hur slår jag rekord?','Appen kommer ihåg ditt bästa set i varje övning. Gör du fler reps eller håller längre än förra gången får du +25 aura. Alla dina rekord finns under Troféer.'],
  ['level','Vad är skillnaden mellan nivå och träningssteg?','Nivå kommer från aura och styr din status och dina kläder. Träningssteg styr hur tuffa passen är. Steget höjs automatiskt efter 8 pass, och du kan ändra det under kugghjulet.'],
  ['test','Vad är fystestet?','Fyra korta tester: armhävningar, situps, planka och upphopp. Gör det var fjärde vecka så ser du hur du utvecklas. Resultaten påverkar din rating.'],
+ ['sport','Kan jag lägga in annan träning?','Ja. Tryck på Lägg in annan träning på startsidan. Välj sport, hur länge och hur jobbigt det var. Du får aura, form och dagar i rad, och dagens pass bockas av. Sporten höjer också de värden den tränar, till exempel snabbhet och kondis för fotboll. Max 3 timmar per dag räknas.'],
  ['backup','Hur sparar jag min spelare?','Under kugghjulet finns Säkerhetskopia. Skapa en kod och spara den eller skicka den till en förälder. Med koden kan du få tillbaka din spelare på en ny telefon.']];
 function openFaq(key){$('faqBody').innerHTML=FAQ.map(([k,q,a])=>`<details id="faq-${k}"${k===key?' open':''}><summary>${q}</summary><p>${a}</p></details>`).join('')+`<button class="btn alt" id="faqIntro">Visa genomgången igen</button>`;
   $('faq').classList.add('open');if(key){const el=$('faq-'+key);if(el)setTimeout(()=>el.scrollIntoView({block:'center'}),50)}
@@ -1233,7 +1410,7 @@ $('faq').onclick=e=>{if(e.target.id==='faq')$('faq').classList.remove('open')};
 $('ovrBox').onclick=()=>openFaq('rating');$('attrs6').onclick=()=>openFaq('rating');
 document.querySelector('.formbar').onclick=()=>openFaq('form');
 $('xpTxt').onclick=()=>openFaq('aura');
-$('todayCard').onclick=ev=>{const b=ev.target.closest('[data-go]');if(!b)return;if(b.dataset.go!=='resume')preview=b.dataset.go;show('pass');renderPass()};
+$('todayCard').onclick=ev=>{if(ev.target.closest('[data-log]')){openLog();return}const b=ev.target.closest('[data-go]');if(!b)return;if(b.dataset.go!=='resume')preview=b.dataset.go;show('pass');renderPass()};
 
 let cat='all',cur='push',n=0,tRun=null,tStart=0,libOpen=false,running=false,qs='';
 const norm=x=>x.toLowerCase();
@@ -1321,6 +1498,11 @@ $('bkLoad').onclick=()=>{$('bkIn').hidden=false;$('bkTxt').value='';$('bkTxt').f
 $('bkDo').onclick=e=>{const b=e.currentTarget;let o;try{o=bkRead($('bkTxt').value)}catch(x){$('bkMsg').textContent='Koden fungerar inte. Kontrollera att hela koden kom med.';return}
   if(!b.dataset.arm){b.dataset.arm='1';b.textContent='Tryck igen för att ersätta nuvarande spelare';return}
   S=Object.assign(fresh(),o);save();b.dataset.arm='';b.textContent='Återställ';$('bkIn').hidden=true;$('bkMsg').textContent='Klart! Din spelare är tillbaka.';sayCat=null;render();renderPass()};
+$('logBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='lgSave'){lgSave();return}if(b.id==='lgCancel'){$('logSheet').classList.remove('open');return}
+  const k=b.dataset.lg,v=b.dataset.v;if(!k)return;if(k==='sport'){if($('lgCustom'))LG.custom=$('lgCustom').value;LG.sport=v}else if(k==='match')LG.match=v==='1';else if(k==='min')LG.min=+v;else if(k==='int')LG.int=+v;else if(k==='day')LG.day=+v;renderLog()});
+$('logBody').addEventListener('input',e=>{if(e.target.id==='lgMin'){LG.min=parseInt(e.target.value.replace(/\D/g,''),10)||0;lgPreview()}if(e.target.id==='lgCustom')LG.custom=e.target.value});
+$('logSheet').onclick=e=>{if(e.target.id==='logSheet')$('logSheet').classList.remove('open')};
 render();renderPass();if(!CH.some(c=>c.id===S.char))openChooser();else if(!S.intro2)openIntro();
 setInterval(()=>{if(!tRun&&!(P()&&P().mode!=='done'))render()},60000);
 }
